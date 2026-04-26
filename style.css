@@ -5,29 +5,65 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    background-color: #ffe6e6;
+    /* Soft animated pastel background */
+    background: linear-gradient(-45deg, #ffb3ba, #ffe6e6, #fff0f5, #ffb3ba);
+    background-size: 400% 400%;
+    animation: gradientBG 10s ease infinite;
     font-family: 'Poppins', sans-serif;
-    overflow: hidden; /* Prevents scrollbars when the button jumps */
+    overflow: hidden; 
 }
 
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* The Glassmorphism Card */
 .container {
     text-align: center;
     position: relative;
-    width: 100%;
-    max-width: 600px;
+    width: 90%;
+    max-width: 450px;
+    background: rgba(255, 255, 255, 0.5); /* Semi-transparent white */
+    backdrop-filter: blur(10px); /* The frosted glass blur */
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 8px 32px rgba(255, 105, 135, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.8);
+    z-index: 10; /* Keeps it above the floating hearts */
+}
+
+/* Intro animation */
+.fade-in {
+    animation: fadeIn 1.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 .gif {
-    width: 250px;
-    border-radius: 10px;
-    margin-bottom: 20px;
+    width: 200px;
+    border-radius: 15px;
+    margin-bottom: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1); /* Soft shadow on the GIF */
 }
 
 h1 {
     font-family: 'Dancing Script', cursive;
-    font-size: 3.5rem;
-    color: #ff4d4d;
+    font-size: 3rem;
+    color: #d6336c;
+    margin: 10px 0;
+    text-shadow: 2px 2px 4px rgba(214, 51, 108, 0.1);
+}
+
+.subtitle {
+    color: #555;
+    font-size: 1rem;
     margin-bottom: 30px;
+    font-style: italic;
 }
 
 .buttons {
@@ -35,35 +71,68 @@ h1 {
     justify-content: center;
     gap: 20px;
     position: relative;
-    height: 60px; /* Gives the container a fixed height so things don't collapse */
+    height: 50px;
 }
 
 button {
     font-family: 'Poppins', sans-serif;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     font-weight: 600;
-    padding: 10px 30px;
+    padding: 10px 25px;
     border: none;
     border-radius: 50px;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: all 0.3s ease;
 }
 
 #yesBtn {
-    background-color: #ff4d4d;
+    background-color: #ff4d79;
     color: white;
-    box-shadow: 0 4px 15px rgba(255, 77, 77, 0.4);
+    box-shadow: 0 4px 15px rgba(255, 77, 121, 0.4);
 }
 
 #yesBtn:hover {
     transform: scale(1.1);
+    background-color: #ff3366;
+    box-shadow: 0 6px 20px rgba(255, 51, 102, 0.6);
 }
 
 #noBtn {
-    background-color: #ffffff;
-    color: #ff4d4d;
-    border: 2px solid #ff4d4d;
-    position: absolute; /* Crucial for the JS movement */
-    /* Starting position relative to the flex container */
-    left: 55%; 
+    background-color: white;
+    color: #ff4d79;
+    border: 2px solid #ff4d79;
+    position: absolute;
+    left: 55%;
+}
+
+/* Floating Hearts Base Styling */
+.heart {
+    position: absolute;
+    bottom: -100px;
+    width: 20px;
+    height: 20px;
+    background-color: #ffb3ba;
+    transform: rotate(-45deg);
+    animation: floatUp linear infinite;
+    opacity: 0.7;
+    z-index: 1;
+}
+
+.heart::before, .heart::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background-color: #ffb3ba;
+    border-radius: 50%;
+}
+
+.heart::before { top: -10px; left: 0; }
+.heart::after { top: 0; left: 10px; }
+
+@keyframes floatUp {
+    to {
+        transform: translateY(-120vh) rotate(-45deg);
+        opacity: 0;
+    }
 }
