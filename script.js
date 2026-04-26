@@ -22,27 +22,33 @@ noBtn.addEventListener('click', (e) => {
     dodgeClick();
 });
 
-// --- FLOATING HEARTS LOGIC ---
-function createHeart() {
-    const heart = document.createElement('div');
-    heart.classList.add('heart');
+// --- HEARTS & FLOWERS LOGIC ---
+// Array of romantic emojis
+const particleChars = ['🌸', '🌺', '🌹', '🌷', '💖', '✨', '💕', '💮', '💗'];
+
+function createParticle() {
+    const particle = document.createElement('div');
+    particle.classList.add('particle');
     
-    // Randomize position horizontally
-    heart.style.left = Math.random() * 100 + 'vw';
-    // Randomize speed 
-    heart.style.animationDuration = Math.random() * 3 + 3 + 's';
+    // Randomly select an emoji
+    particle.innerText = particleChars[Math.floor(Math.random() * particleChars.length)];
+    
+    // Randomize position horizontally across the screen
+    particle.style.left = Math.random() * 100 + 'vw';
+    
+    // Randomize speed (between 4 and 8 seconds to reach the top)
+    particle.style.animationDuration = Math.random() * 4 + 4 + 's';
     
     // Randomize size slightly
-    const scale = Math.random() * 0.5 + 0.5;
-    heart.style.transform = `scale(${scale}) rotate(-45deg)`;
+    particle.style.fontSize = Math.random() * 1.5 + 1 + 'rem';
     
-    document.body.appendChild(heart);
+    document.body.appendChild(particle);
     
-    // Clean up heart after it leaves the screen to prevent lag
+    // Clean up particle after it leaves the screen to prevent lag
     setTimeout(() => {
-        heart.remove();
-    }, 6000);
+        particle.remove();
+    }, 8000);
 }
 
-// Generate a new heart every 300ms
-setInterval(createHeart, 300);
+// Generate a new heart/flower every 150ms for a dense, beautiful effect
+setInterval(createParticle, 150);
