@@ -71,12 +71,13 @@
   #card.show{opacity:1}
   #card .ck{font-family:var(--mono);font-size:12px;letter-spacing:.6em;text-transform:uppercase;color:var(--blush);padding-left:.6em}
   #card .ct{font-style:italic;font-weight:500;font-size:clamp(40px,8vh,84px);line-height:1;color:var(--ink);text-shadow:0 0 30px rgba(255,70,120,.6)}
+  #card .cs{font-style:italic;font-size:clamp(16px,2.6vh,23px);color:var(--blush);opacity:.9;margin-top:2px}
   #card .rule{font-family:var(--mono);color:var(--rose);letter-spacing:.5em;font-size:12px;opacity:.8}
   #scenes button b{font-weight:700;margin-right:6px;opacity:.75}
   #scenes button.on b{color:var(--rose);opacity:1}
   #scenes button.locked{opacity:.25;pointer-events:none}
   #scenes button.done{color:rgba(255,194,212,.9)}
-  .lw.st{transition:opacity 1s ease}
+  .lw.st{transition:opacity 1s ease;white-space:normal;width:max-content;max-width:min(280px,72vw);text-align:center;line-height:1.25}
   @media (max-width:1060px){#scenes button span{display:none}#scenes button.on span{display:inline}}
   #labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
   .lw{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-weight:500;font-size:clamp(14px,2.2vh,19px);color:#ffe3a3;
@@ -148,14 +149,14 @@
   <span class="name" id="nameEl">Tanishka</span>
 </header>
 
-<div id="tl" class="corner">~/for-<b id="tlName">tanishka</b> <span style="opacity:.6">♥ v1.0</span></div>
+<div id="tl" class="corner">~/for-<b id="tlName">tanishka</b> <span style="opacity:.6">♥ v19.0</span></div>
 
 <div id="scenes" class="corner"></div>
 
-<div id="card"><span class="ck" id="ck"></span><span class="ct" id="ct"></span><span class="rule">· · ·</span></div>
+<div id="card"><span class="ck" id="ck"></span><span class="ct" id="ct"></span><span class="cs" id="cs"></span><span class="rule">· · ·</span></div>
 
 <div id="bl" class="corner">
-  <button id="music" aria-label="toggle music"><span>♪</span><span class="track" id="track">teenage dream · olivia rodrigo</span><span id="eq">▂▅▃</span></button>
+  <button id="music" aria-label="toggle music"><span>♪</span><span class="track" id="track">a small score, for you</span><span id="eq">▂▅▃</span></button>
 </div>
 
 <div id="br" class="corner">drag to turn it<br>tap for petals</div>
@@ -170,12 +171,13 @@
 
 <div id="gate">
   <div class="gate-in">
-    <p class="gate-k">a little something, just for you</p>
+    <p class="gate-k">a little something, for your nineteenth</p>
     <button id="begin" class="btn">[ tap to begin ♥ ]</button>
     <p class="gate-s">best with sound on</p>
   </div>
 </div>
 
+<script src="portrait.js"></script>
 <script>
 (() => {
 'use strict';
@@ -184,23 +186,81 @@
    EDIT ME — everything personal lives here
    ===================================================================== */
 const CONFIG = {
-  name: 'Tanishka',
-  candles: 5,                                   // set this to her age if you like
-  song: { src: 'music/teenage-dream.mp3', title: 'teenage dream', artist: 'olivia rodrigo' },
-  wishes: [
-    'Happy Birthday, {name}.',
-    'Of all the roses in the world, you are still the prettiest thing in my garden.',
-    'Every year you grow, the world gets a little softer and a lot brighter.',
-    'You turn ordinary days into a teenage dream.',
-    'Make a wish. Whatever it is, I am already on my way.'
+  name: 'Tanishka', nick: 'Tanu', pet: 'QT3.14',
+  candles: 19,
+  // MUSIC — an original score is written in code and always plays. Any chapter can ALSO be given a real song:
+  // put the mp3 in /music and it takes over that chapter (the score fades out, the song fades in).
+  tracks: { letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', artist: 'olivia rodrigo' } },
+  voice: 'music/voice.mp3',                  // optional: a voice note from you, offered at the end of the letter
+  gift: {
+    hello: 'Happy birthday, {name}. I tied this ribbon myself, so it is terrible. I am much better with shoelaces, as you know.',
+    how: ['Tap it, or drag across it, until it gives.', 'Give it a good shake, tap it, or rattle it with your finger.'],
+    open: 'A rose. Still a bud. Everything good starts small, and a little bit scared.',
+    cta: '[ let it bloom → ]'
+  },
+  wishes: [                                  // chapter II · what I noticed first
+    'It started with two words. You posted that your mom said you would never find a tall guy, and I wrote: “Date me.”',
+    'I noticed your laugh first. I have been chasing it ever since.',
+    'You love roses, so I made you one that never wilts. Cold coffee sold separately.',
+    'Your mind runs a hundred tabs at once, and somehow you always keep one open for me.',
+    'Every version of me that I actually like, you are somewhere in the reason.'
   ],
-  lanternWishes: ['may you laugh until it hurts','every dream you keep quiet, come true','more mornings that feel like Sundays','someone who always saves you a seat','all the little things, and the big ones too','health, and hearts that are kind to you'],
-  finale: [
-    'And where the stars wrote that heart, something began to grow.',
-    'I hope this year gives you every little thing you have been quietly wishing for.',
-    'And whenever you need a reason to smile, remember someone is thinking of you, right now.',
-    'Happy Birthday, {name}. ♥'
-  ]
+  cake: {
+    intro: 'Nineteen candles, {name}. I asked for a California burrito cake and was told no. Make a wish, then put them out.',
+    trick: '…a trick candle. It refuses to go out. Like my feelings for you, but with wax.',
+    done: 'Wish made. I will not ask what it was. I will just spend this year trying to be part of it. ✦',
+    cta: '[ a wish this big needs the sky → ]'
+  },
+  sky: {
+    intro: 'A wish this big needs somewhere to go, {name}. Write yours and I will add mine, or just tap the sky.',
+    first: 'Look at it go. Send up as many as you like.',
+    three: 'Every one of them is carrying something good your way. ✦',
+    cta: '[ watch them become stars → ]'
+  },
+  hopes: [                                   // chapter IV · what I wish for you (lanterns you tap carry these)
+    'never make yourself smaller to fit a room',
+    'a year softer on you than the last',
+    'every dream you keep quiet, get loud',
+    'laugh until you forget what was funny',
+    'always know where home is. I’ll keep the light on',
+    'cold coffee, and everything else warm'
+  ],
+  stars: {
+    intro: 'Starlight is old news by the time it reaches us. I like to think what I felt early on is still arriving. Drag across the stars, {name}, and read what they remember.',
+    done: 'There it is: us, written in light. The dark parts are not empty. They are room for what comes next. ♥',
+    cta: '[ see what grows → ]'
+  },
+  memories: [                                // chapter V · the golden stars hold these
+    '“Date me.” Two words, and here we are',
+    'the day we went to pick my hamster',
+    'aarti at Dagdusheth, side by side',
+    'the trampoline park, where you fell more than you jumped',
+    'dinner with VR: another world, same favourite person',
+    'badminton in the evening light',
+    'the ramen you dropped. still the best dinner',
+    'every shoelace I have ever tied for you',
+    'evening walks, ice cream in one hand, pani puri in the other'
+  ],
+  promises: [                                // chapter VI · the tree
+    'A tree adds one ring for every year. You have nineteen now, and every one of them is holding up the next.',
+    'I promise to be on your side, even when I am wrong. Especially when I am wrong.',
+    'I promise to remember the small things: cold coffee, California burritos, whichever pastel is the favourite this week.',
+    'I promise to stay tall enough for the top shelf, and humble enough to tie your shoelaces. (Mom, I am doing my best.)',
+    'And I promise to choose you on the boring days too. Those are the ones I like best.'
+  ],
+  promiseCta: '[ one last thing → ]',
+  letter: [                                  // chapter VII · the portrait and the letter
+    'This is what I see when I close my eyes.',
+    '{nick}, about nine months ago I typed two words under a stranger’s post. They are the best two words I have ever written.',
+    'I cannot write songs. I can write code. So I wrote you this, one line at a time, and every line is you.',
+    'Thank you for the trampoline falls, the dropped ramen, the pani puri evenings, and every ordinary day you made feel planned.',
+    'You are nineteen now. One year left of the teenage dream, and I want a seat in every day of it. And in every year after.',
+    'Happy birthday, my {pet}. Endless, never repeating, and the only number I will keep counting.'
+  ],
+  voiceLine: 'One more thing. I recorded this for you.',
+  ask: 'I once wrote two words: “Date me.” So here are a few more, {nick}. Will you let me love you through twenty?',
+  yes: ['yes ♥', 'obviously yes'], no: 'no',
+  yay: 'Good. I was hoping you would say that. Happy birthday, my love. ♥'
 };
 
 /* ---------------------------------------------------------------- utils */
@@ -237,7 +297,7 @@ function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
   W=innerWidth;H=innerHeight;
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
-  fs=clamp(Math.min(W,H)/100,6,10); cw=fs*0.6; ch=fs*1.18;
+  fs=(st.scene==='letter'&&letterFs())||clamp(Math.min(W,H)/100,6,10); cw=fs*0.6; ch=fs*1.18;
   COLS=Math.ceil(W/cw);ROWS=Math.ceil(H/ch);
   noise=new Float32Array(COLS*ROWS);for(let i=0;i<noise.length;i++)noise[i]=Math.random();
   zb=new Float32Array(COLS*ROWS);gl=new Uint8Array(COLS*ROWS);cl=new Uint8Array(COLS*ROWS);mt=new Uint8Array(COLS*ROWS);
@@ -463,7 +523,7 @@ function renderCloud(c,time,grow,twinkleMat){
 const parts=[];
 const rnd=(a,b)=>a+Math.random()*(b-a);
 function spawnAmbient(scene){
-  const heavy=scene==='tree';
+  const heavy=scene==='tree'||scene==='letter';
   parts.push({x:rnd(-5,COLS+5),y:rnd(-4,0),vx:rnd(-2,2),vy:rnd(2.5,6.5),ph:rnd(0,TAU),life:99,max:99,g:Math.random()<0.5?TICK:(Math.random()<0.5?1:TILDE),
     m:heavy?(Math.random()<0.7?5:2):(Math.random()<0.6?1:0),z:Math.random()<0.5?-40:40,grav:0,sway:1.2,amb:true,lvl:6+((Math.random()*8)|0)});
 }
@@ -507,7 +567,7 @@ function hills(){
   }
 }
 function drawBackdrop(time,scene){
-  const warm=scene==='tree'||scene==='sky'||scene==='stars';
+  const warm=scene==='tree'||scene==='sky'||scene==='stars'||scene==='letter';
   for(const s of stars){const tw=0.5+0.5*Math.sin(time*1.3+s.ph);put(s.x,s.y,-1e8,warm?6:1,(2+tw*5)|0,s.g)}
   if(scene==='tree')moon(COLS*(isWide()?0.93:W>720?0.82:0.8),ROWS*(isWide()?0.2:0.3),Math.min(COLS*0.5,ROWS*1.05)*0.1);
   if(scene==='sky'){moon(COLS*(isWide()?0.84:0.72),ROWS*(isWide()?0.26:0.24),Math.min(COLS*0.5,ROWS*1.05)*0.16);hills()}
@@ -532,7 +592,7 @@ function layout(){
   }else if(s==='cake'){
     view.cwy=0.92;
     view.S=wide?Math.min(H*0.66/2.3,W*0.5/3.0):Math.min(H*(portrait?0.38:0.56)/2.3,W*0.9/3.0);
-    if(!wide)view.cy=H*(portrait?0.44:0.48);
+    if(!wide)view.cy=H*(portrait?0.36:0.48);
   }else if(s==='tree'){
     if(wide){view.S=Math.min(H*0.8/5.0,W*0.56/4.4);view.cwy=0.82}
     else{view.S=Math.min(H*(portrait?0.44:0.57)/5.0,W*0.95/4.4);view.cwy=0.75;view.cy=H*(portrait?0.47:0.48)}
@@ -591,18 +651,28 @@ const wishEl=$('#wish'),dotsEl=$('#dots'),nextBtn=$('#next'),toolsEl=$('#tools')
 let typer=null,ctaFn=null,wi=-1;
 function say(text,speed){
   if(st.trans&&!st.trans.textOk){pendingSay=[text,speed];return}
-  const t=text.replace(/\{name\}/g,CONFIG.name);let k=0;
+  const t=text.replace(/\{name\}/g,CONFIG.name).replace(/\{nick\}/g,CONFIG.nick).replace(/\{pet\}/g,CONFIG.pet);let k=0;
   wishEl.classList.remove('done');wishEl.textContent='';clearInterval(typer);
   if(!t){wishEl.classList.add('done');return}
   typer=setInterval(()=>{k++;wishEl.textContent=t.slice(0,k);if(k>=t.length){clearInterval(typer);wishEl.classList.add('done')}},speed||32);
 }
 function setCTA(label,fn){ctaFn=fn||null;nextBtn.textContent=label||'';nextBtn.classList.toggle('show',!!label)}
 function setTools(html,wire){toolsEl.innerHTML=html||'';if(wire)wire(toolsEl)}
+// plays a list of lines one after another; the reader can tap [ continue ] to go faster
+function playLines(lines,onDone,gap){
+  let i=0,tm=null;const sc=st.scene;
+  const show=()=>{if(st.scene!==sc)return;clearTimeout(tm);setCTA('');
+    if(i>=lines.length){onDone();return}
+    const L=lines[i++];say(L);const dur=L.length*32+400;
+    later(()=>{if(st.scene===sc)setCTA('[ continue → ]',show)},dur);
+    tm=later(show,dur+(gap||3600))};
+  show();
+}
 nextBtn.addEventListener('click',()=>{if(ctaFn)ctaFn()});
 /* ---------------------------------------------------------- the story */
-const ORDER=['gift','rose','cake','sky','stars','tree'];
-const ROMAN=['i','ii','iii','iv','v','vi'];
-const CHAP={gift:['one','the gift'],rose:['two','the rose'],cake:['three','the wish'],sky:['four','the lanterns'],stars:['five','the stars'],tree:['six','the promise']};
+const ORDER=['gift','rose','cake','sky','stars','tree','letter'];
+const ROMAN=['i','ii','iii','iv','v','vi','vii'];
+const CHAP={gift:['one','the gift','tied by someone who is bad at ribbons'],rose:['two','the rose','what I noticed first'],cake:['three','the wish','nineteen small flames'],sky:['four','the lanterns','what I wish for you'],stars:['five','the stars','what we have been'],tree:['six','the promise','one ring for every year'],letter:['seven','the letter','what I see when I close my eyes']};
 st.unlocked=new Set(['gift']);st.unlockAll=location.hash==='#preview';st.trans=null;
 const cardEl=$('#card');
 function buildNav(){
@@ -613,16 +683,18 @@ function buildNav(){
     b.onclick=()=>goTo(id);nav.appendChild(b)});
 }
 function showCard(s){
-  $('#ck').textContent='chapter '+CHAP[s][0];$('#ct').textContent=CHAP[s][1];
+  $('#ck').textContent='chapter '+CHAP[s][0];$('#ct').textContent=CHAP[s][1];$('#cs').textContent=CHAP[s][2]||'';
   setTimeout(()=>cardEl.classList.add('show'),650);setTimeout(()=>cardEl.classList.remove('show'),2150);
 }
 function goTo(s,instant){
   if(!SC[s]||st.trans)return;if(s===st.scene&&!instant)return;
   st.unlocked.add(s);
   const swap=()=>{
-    const prev=SC[st.scene];if(prev&&prev.leave)prev.leave();
+    const prev=SC[st.scene],pn=st.scene;if(prev&&prev.leave)prev.leave();
     st.timers.forEach(clearTimeout);st.timers=[];clearInterval(typer);
     st.scene=s;view.rx=SC[s].rx!=null?SC[s].rx:0.4;parts.length=0;
+    if(s==='letter'||pn==='letter'){resize();makeStars()}
+    musicFor(s);
     dotsEl.style.display='none';setTools('');setCTA('');wishEl.textContent='';
     $('#br').innerHTML=SC[s].hint||'';
     SC[s].enter();buildNav();
@@ -644,7 +716,7 @@ function dissolve(T){
 }
 function endTrans(){st.trans=null;buildNav()}
 function restartStory(){
-  st.bloom=0;st.bloomOn=false;st.grow=0;st.growOn=false;sky.sent=[];goTo('gift');
+  st.bloom=0;st.bloomOn=false;st.grow=0;st.growOn=false;sky.sent=[];LT.t=0;goTo('gift');
 }
 
 // rose wishes
@@ -652,7 +724,7 @@ CONFIG.wishes.forEach(()=>dotsEl.appendChild(document.createElement('i')));
 function typeWish(i){
   say(CONFIG.wishes[i]);
   [...dotsEl.children].forEach((d,j)=>d.classList.toggle('on',j===i));
-  setCTA(i<CONFIG.wishes.length-1?'[ next wish → ]':'[ make a wish ✦ ]',roseNext);
+  setCTA(i<CONFIG.wishes.length-1?'[ next → ]':'[ let it shine ✦ ]',roseNext);
 }
 function roseNext(){
   const last=CONFIG.wishes.length-1;
@@ -669,62 +741,133 @@ function fireworks(){
   st.pulse=1;
 }
 
-/* ------------------------------------------------------------- music */
-const audio=new Audio();audio.loop=true;audio.preload='auto';audio.src=CONFIG.song.src;
-let mode='none',playing=false,ac,master,bus,synthTimer,nextT=0,stepN=0;
-const CH=[[110,220,261.63,329.63],[87.31,174.61,220,261.63],[130.81,196,261.63,329.63],[98,196,246.94,293.66]];
-function startSynth(){
-  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
-  master=ac.createGain();master.gain.value=0;master.connect(ac.destination);
-  bus=ac.createGain();bus.connect(master);
-  const dly=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),send=ac.createGain();
-  dly.delayTime.value=0.38;fb.gain.value=0.4;lp.type='lowpass';lp.frequency.value=2200;send.gain.value=0.5;
-  bus.connect(send);send.connect(dly);dly.connect(lp);lp.connect(fb);fb.connect(dly);lp.connect(master);
-  master.gain.linearRampToValueAtTime(0.8,ac.currentTime+3);
-  nextT=ac.currentTime+0.1;stepN=0;
-  const beat=60/72;
-  const sched=()=>{while(nextT<ac.currentTime+0.7){
-    const chord=CH[((stepN/8)|0)%4],k=stepN%8;
-    if(k===0)chord.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=i?'triangle':'sine';o.frequency.value=f*(i?1:1);
-      g.gain.setValueAtTime(0,nextT);g.gain.linearRampToValueAtTime(0.045,nextT+0.9);g.gain.linearRampToValueAtTime(0,nextT+beat*4+0.8);
-      o.connect(g);g.connect(bus);o.start(nextT);o.stop(nextT+beat*4+1)});
-    const f=chord[[1,3,2,3,1,2,3,2][k]]*2,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
-    o.type='sine';o2.type='sine';o.frequency.value=f;o2.frequency.value=f*2.01;
-    g.gain.setValueAtTime(0,nextT);g.gain.linearRampToValueAtTime(0.10,nextT+0.008);g.gain.exponentialRampToValueAtTime(0.0008,nextT+1.6);
-    const g2=ac.createGain();g2.gain.value=0.25;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(bus);o.start(nextT);o2.start(nextT);o.stop(nextT+1.7);o2.stop(nextT+1.7);
-    nextT+=beat/2;stepN++}};
-  sched();synthTimer=setInterval(sched,200);mode='synth';
-  $('#track').textContent='a little melody for you';
+/* ------------------------------------------------------------- music
+   An original score, written in code. One little theme (the rhythm of her name: short, LONG, short) is played
+   over G · Em7 · Cmaj7 · D and re-voiced for every chapter. Any chapter can also be given a real song (CONFIG.tracks). */
+const M2F=m=>440*Math.pow(2,(m-69)/12);
+let ac=null,mix,bus,wetBus,sfxBus,musicOn=false,schedT=null,nextT=0,stepN=0,sty=null,duckV=1,scoreLvl=1;
+const SCORE_LABEL='a small score, for you';
+function impulse(sec,decay){
+  const n=(ac.sampleRate*sec)|0,b=ac.createBuffer(2,n,ac.sampleRate),ramp=ac.sampleRate*0.025;
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,decay)*(i<ramp?i/ramp:1)}
+  return b;
 }
-async function startMusic(){
-  try{audio.volume=0;await audio.play();mode='file';
-    let v=0;const iv=setInterval(()=>{v=Math.min(0.85,v+0.05);audio.volume=v;if(v>=0.85)clearInterval(iv)},120);
-  }catch(err){try{startSynth()}catch(e2){mode='none'}}
-  playing=mode!=='none';
+function ensureAC(){
+  try{
+    if(!ac){
+      ac=new (window.AudioContext||window.webkitAudioContext)();
+      const verb=(dest)=>{const cv=ac.createConvolver();cv.buffer=impulse(3.6,2.4);const g=ac.createGain();g.connect(cv);cv.connect(dest);return g};
+      mix=ac.createGain();mix.gain.value=0;mix.connect(ac.destination);
+      const vin=verb(mix);
+      bus=ac.createGain();bus.connect(mix);const b1=ac.createGain();b1.gain.value=0.32;bus.connect(b1);b1.connect(vin);
+      wetBus=ac.createGain();wetBus.connect(mix);const b2=ac.createGain();b2.gain.value=0.9;wetBus.connect(b2);b2.connect(vin);
+      sfxBus=ac.createGain();sfxBus.connect(ac.destination);const sin=verb(ac.destination);const b3=ac.createGain();b3.gain.value=0.35;sfxBus.connect(b3);b3.connect(sin);
+    }
+    if(ac.state==='suspended')ac.resume();
+  }catch(e){}
+  return ac;
 }
+//            bass   chord tones (midi)                 motif: three notes
+const CHORDS=[{b:43,t:[55,59,62,66,67,71,74],m:[71,74,69]},      // Gmaj7
+              {b:40,t:[52,55,59,62,64,67,71],m:[67,71,66]},      // Em7
+              {b:48,t:[52,55,59,60,64,67,71],m:[72,76,71]},      // Cmaj7
+              {b:50,t:[54,57,62,64,66,69,74],m:[74,78,76]}];     // D6/9
+const PRE={
+  box:  {w:[[1,1],[2.76,.22],[5.4,.06]],v:.07,a:.004,d:1.7,wet:1},
+  bell: {w:[[1,1],[2,.32],[3,.12],[4.2,.07]],v:.05,a:.004,d:3.4,wet:1},
+  piano:{w:[[1,1,'triangle'],[2,.3],[3,.1],[4,.05]],v:.085,a:.01,d:2.8,lp:2600},
+  bass: {w:[[1,1],[2,.18,'triangle']],v:.11,a:.015,d:1.9,lp:420},
+  pad:  {w:[[1,.5,'sawtooth'],[1.004,.5,'sawtooth'],[.5,.4]],v:.011,a:1.6,d:6,lp:820,wet:1,det:8}
+};
+const PENT=[67,69,71,74,76,79,81,83];
+const STY={
+  gift:  {bpm:62,bar:8,arp:[0,-1,2,-1,4,-1,2,-1],inst:'box',oct:12,prob:.7,pad:.7,bass:0,tw:.05,mot:{every:2,bar:1,inst:'box',oct:0}},
+  rose:  {bpm:72,bar:8,arp:[0,2,4,2,5,2,4,2],inst:'piano',oct:0,prob:1,pad:1,bass:1,mot:{every:2,bar:0,inst:'bell',oct:12}},
+  cake:  {bpm:86,bar:6,arp:[-1,-1,3,-1,5,-1],inst:'box',oct:12,prob:.75,pad:.6,bass:1,stab:[2,4],hold:3,mot:{every:4,bar:3,inst:'box',oct:12}},
+  sky:   {bpm:58,bar:8,arp:[0,-1,-1,3,-1,-1,5,-1],inst:'bell',oct:12,prob:.85,pad:1,bass:1,tw:.1},
+  stars: {bpm:60,bar:8,arp:[4,3,2,1,2,3,4,5],inst:'bell',oct:12,prob:.5,pad:1,bass:1,tw:.18},
+  tree:  {bpm:66,bar:8,arp:[0,2,3,4,2,3,4,2],inst:'piano',oct:0,prob:1,pad:1.4,bass:1,mot:{every:2,bar:0,inst:'piano',oct:12}},
+  letter:{bpm:56,bar:8,arp:[0,-1,-1,-1,2,-1,-1,-1],inst:'piano',oct:0,prob:1,pad:.8,bass:1,mot:{every:4,bar:2,inst:'piano',oct:12}}
+};
+function voice(f,t,o){
+  const g=ac.createGain(),end=t+o.d+0.05;
+  g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(o.v,t+(o.a||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+o.d);
+  let out=g;if(o.lp){const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=Math.min(o.lp,f*6+400);lp.Q.value=0.3;g.connect(lp);out=lp}
+  out.connect(o.wet?wetBus:bus);
+  for(const w of o.w){const os=ac.createOscillator();os.type=w[2]||'sine';os.frequency.value=f*w[0];if(o.det)os.detune.value=(Math.random()-0.5)*o.det;
+    if(w[1]===1)os.connect(g);else{const pg=ac.createGain();pg.gain.value=w[1];os.connect(pg);pg.connect(g)}os.start(t);os.stop(end)}
+}
+function stepScore(t){
+  const S=sty,sp=60/S.bpm/2,k=stepN%S.bar,bar=(stepN/S.bar)|0,ch=CHORDS[(S.hold&&bar<S.hold)?0:bar%4];
+  if(k===0){
+    if(S.pad)for(let i=0;i<4;i++)voice(M2F(ch.t[i]),t,Object.assign({},PRE.pad,{v:PRE.pad.v*S.pad,d:S.bar*sp+2.6}));
+    if(S.bass)voice(M2F(ch.b),t,PRE.bass);
+  }
+  const ai=S.arp[k];if(ai>=0&&Math.random()<S.prob)voice(M2F(ch.t[ai%ch.t.length]+S.oct),t,PRE[S.inst]);
+  if(S.stab&&S.stab.includes(k))for(let i=1;i<4;i++)voice(M2F(ch.t[i]),t,Object.assign({},PRE.piano,{v:.03,d:1.2}));
+  const mo=S.mot;if(mo&&bar%mo.every===mo.bar){const mi=k===0?0:k===1?1:k===4?2:-1;
+    if(mi>=0)voice(M2F(ch.m[mi]+mo.oct),t,Object.assign({},PRE[mo.inst],{v:PRE[mo.inst].v*1.3}))}
+  if(S.tw&&Math.random()<S.tw)voice(M2F(PENT[(Math.random()*PENT.length)|0]+12),t+Math.random()*sp,Object.assign({},PRE.bell,{v:.03}));
+}
+function sched(){
+  if(!ac||!sty)return;
+  if(!musicOn){nextT=ac.currentTime+0.2;return}
+  while(nextT<ac.currentTime+0.5){stepScore(nextT);nextT+=60/sty.bpm/2;stepN++}
+}
+function applyMix(){if(!ac)return;mix.gain.cancelScheduledValues(ac.currentTime);mix.gain.setTargetAtTime(musicOn?1.7*scoreLvl*duckV:0,ac.currentTime,0.7)}
+const tracks={};let trackCur=null;
+function loadTracks(){
+  for(const sc in (CONFIG.tracks||{})){const T=CONFIG.tracks[sc],el=new Audio(),o={el,ok:false,T};
+    el.loop=true;el.preload='auto';el.volume=0;el.addEventListener('canplaythrough',()=>{o.ok=true});el.addEventListener('error',()=>{o.ok=false});el.src=T.src;tracks[sc]=o}
+}
+function fadeEl(el,to,secs){
+  clearInterval(el._f);const from=el.volume,n=Math.max(1,Math.round(secs*10)),d=(to-from)/n;let k=0;
+  el._f=setInterval(()=>{k++;el.volume=clamp(from+d*k,0,1);if(k>=n){clearInterval(el._f);if(to===0)el.pause()}},100);
+}
+function hb(){   // a music box hums “Happy Birthday” under the cake
+  if(!ac)return;const t0=ac.currentTime+1.9,b=60/STY.cake.bpm;
+  [[67,0],[67,.75],[69,1],[67,2],[72,3],[71,4]].forEach(([m,o])=>voice(M2F(m),t0+o*b,Object.assign({},PRE.box,{v:.085,d:2.4})));
+}
+function musicFor(name){
+  if(!ac)return;const o=tracks[name];sty=STY[name]||sty;stepN=0;nextT=Math.max(nextT,ac.currentTime+0.15);
+  if(name==='cake')hb();
+  const useTrack=!!(o&&o.ok&&musicOn);
+  for(const k in tracks)if(tracks[k]!==o||!useTrack)fadeEl(tracks[k].el,0,2.5);
+  if(useTrack){o.el.play().catch(()=>{});fadeEl(o.el,0.85*duckV,3);scoreLvl=0;trackCur=o;$('#track').textContent=o.T.title+' · '+o.T.artist}
+  else{scoreLvl=1;trackCur=null;$('#track').textContent=SCORE_LABEL}
+  applyMix();
+}
+function duck(on){duckV=on?0.18:1;applyMix();if(trackCur&&musicOn)fadeEl(trackCur.el,0.85*duckV,0.6)}
+function startMusic(){
+  try{
+    ensureAC();musicOn=true;loadTracksOnce();
+    for(const k in tracks){const e=tracks[k].el;e.play().then(()=>{e.pause();e.currentTime=0}).catch(()=>{})}   // unlock on this tap (iOS)
+    sty=STY[st.scene]||STY.gift;stepN=0;nextT=ac.currentTime+0.25;sched();schedT=setInterval(sched,120);
+    scoreLvl=1;applyMix();$('#track').textContent=SCORE_LABEL;
+  }catch(e){musicOn=false}
+}
+let _tl=false;function loadTracksOnce(){if(!_tl){_tl=true;loadTracks()}}
 function toggleMusic(){
-  if(mode==='none'){startMusic();return}
-  playing=!playing;
-  if(mode==='file'){playing?audio.play():audio.pause()}
-  else{master.gain.cancelScheduledValues(ac.currentTime);master.gain.linearRampToValueAtTime(playing?0.8:0,ac.currentTime+0.6)}
+  if(!ac){startMusic();return}
+  musicOn=!musicOn;applyMix();
+  if(trackCur){if(musicOn){trackCur.el.play().catch(()=>{});fadeEl(trackCur.el,0.85*duckV,1)}else fadeEl(trackCur.el,0,0.6)}
 }
 $('#music').addEventListener('click',toggleMusic);
 const EQ=['▂▅▃','▃▂▅','▅▃▂','▂▃▅','▃▅▂'];let eqi=0;
-setInterval(()=>{$('#eq').textContent=playing?EQ[eqi++%EQ.length]:'▁▁▁'},260);
+setInterval(()=>{$('#eq').textContent=musicOn?EQ[eqi++%EQ.length]:'▁▁▁'},260);
 
 /* ======================================================================
    SENSORS + SOUND FX  (shake your phone · blow into the mic · chimes)
    ====================================================================== */
-function ensureAC(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
-const PENTA=[523.25,587.33,659.25,783.99,880,1046.5,1174.66,1318.5,1567.98,1760];
-function chime(i,vol){try{const a=ensureAC(),t=a.currentTime,o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain();
-  o.type='sine';o2.type='triangle';o.frequency.value=PENTA[i%PENTA.length];o2.frequency.value=PENTA[i%PENTA.length]*2;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol||0.11,t+0.012);g.gain.exponentialRampToValueAtTime(0.0005,t+1.5);
-  g2.gain.value=0.2;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(a.destination);o.start(t);o2.start(t);o.stop(t+1.6);o2.stop(t+1.6)}catch(e){}}
+const PENTM=[67,69,71,74,76,79,81,83,86,88];           // G major pentatonic: every sound she makes is in tune with the score
+function chime(i,vol){try{const a=ensureAC(),t=a.currentTime,f=M2F(PENTM[i%PENTM.length]),o=a.createOscillator(),o2=a.createOscillator(),g=a.createGain(),g2=a.createGain();
+  o.type='sine';o2.type='triangle';o.frequency.value=f;o2.frequency.value=f*2;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime((vol||0.11)*1.5,t+0.012);g.gain.exponentialRampToValueAtTime(0.0005,t+1.6);
+  g2.gain.value=0.2;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(sfxBus);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7)}catch(e){}}
 function puff(){try{const a=ensureAC(),t=a.currentTime,n=(a.sampleRate*0.35)|0,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
   for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);
   const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=buf;f.type='bandpass';f.frequency.value=1100;f.Q.value=0.6;g.gain.value=0.18;
-  s.connect(f);f.connect(g);g.connect(a.destination);s.start(t)}catch(e){}}
+  s.connect(f);f.connect(g);g.connect(sfxBus);s.start(t)}catch(e){}}
 function sparkle(){for(let i=0;i<7;i++)setTimeout(()=>chime(3+(i%5)+((i/5)|0),0.07),i*95)}
 
 const motion={ok:false,seen:false,lvl:0,last:0};
@@ -813,16 +956,15 @@ function giftPop(){
   const P=[0,0,0];proj(0,1.1,0,P);burst(P[0],P[1],140,[6,2,5,0],10,20,2.4);
   say('');setTools('');
   later(()=>{gift.phase='done';
-    say('Oh. Look at that, {name}. It was a rose, still a bud. It has been waiting for you.');
-    setCTA('[ watch it bloom → ]',()=>goTo('rose'))},3600);
+    say(CONFIG.gift.open);
+    setCTA(CONFIG.gift.cta,()=>goTo('rose'))},3600);
 }
 function giftBar(){
   const n=Math.min(10,Math.floor(gift.prog*10));if(n===gift.shown)return;gift.shown=n;
   const el=toolsEl.querySelector('#gp');if(el)el.textContent='['+'▮'.repeat(n)+'▯'.repeat(10-n)+']  '+(n<3?'a little tight…':n<7?'the ribbon is loosening…':'almost…');
 }
 function giftIntro(){
-  say(isTouch()?'Someone left this for you, {name}. Tied with a ribbon. Give it a good shake, or tap it, or rattle it with your finger.'
-                :'Someone left this for you, {name}. Tied with a ribbon. Tap it, or drag across it to rattle it, until it gives.',30);
+  say(CONFIG.gift.hello+' '+CONFIG.gift.how[isTouch()?1:0],30);
   setTools('<span class="st" id="gp"></span>');gift.shown=-1;giftBar();
 }
 SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
@@ -924,17 +1066,17 @@ function snuff(c,bx,by,quiet){
   c.lit=false;c.hp=0;c.ember=2.2;puff();
   for(let i=0;i<14;i++)parts.push({x:bx+rnd(-1,1),y:by-1,vx:rnd(-2,2),vy:rnd(-7,-3),ph:rnd(0,TAU),life:rnd(1.4,2.6),max:2.6,g:i%2?TILDE:TICK,m:7,z:70,grav:-1,sway:2,amb:false,lvl:15});
   if(c.stubborn&&!c.relit){c.pending=true;later(()=>{if(st.scene!=='cake'||cake.done)return;c.pending=false;c.relit=true;c.lit=true;c.hp=1;
-    say('…that one is a trick candle. Again!');chime(8,0.09)},1500)}
+    say(CONFIG.cake.trick);chime(8,0.09)},1500)}
   else if(litCount()===0)cakeDone();
 }
 function cakeDone(){
   cake.done=true;sparkle();fireworks();st.pulse=1;
-  say('Wish received, {name}. ✦ But a wish this big needs somewhere to go.');
-  later(()=>setCTA('[ send it into the sky → ]',()=>goTo('sky')),2600);
+  say(CONFIG.cake.done);
+  later(()=>setCTA(CONFIG.cake.cta,()=>goTo('sky')),2600);
 }
 function drawFlame(bx,by,z,k,time,c){
-  const w=cake.wind,hp=c.hp,fh=Math.max(3,Math.round(view.S*0.25/ch*(0.55+0.45*hp)*(1-0.4*w))),lean=w*cake.dir*2.6;
-  for(let r=0;r<fh;r++){const t=r/Math.max(1,fh-1),hw=Math.max(0,Math.round((1-Math.pow(t,1.4))*(fh>4?2:1.4))),
+  const w=cake.wind,hp=c.hp,dn=CONFIG.candles>9?0.72:1,fh=Math.max(3,Math.round(view.S*0.25*dn/ch*(0.55+0.45*hp)*(1-0.4*w))),lean=w*cake.dir*2.6;
+  for(let r=0;r<fh;r++){const t=r/Math.max(1,fh-1),hw=Math.max(0,Math.round((1-Math.pow(t,1.4))*(dn<1?1.2:fh>4?2:1.4))),
     dx=Math.round(lean*t*t*3+Math.sin(time*11+k*2.3+r*1.1)*0.8*t);
     for(let x=-hw;x<=hw;x++){const edge=hw>0&&Math.abs(x)===hw;
       put(bx+x+dx,by-1-r,z,6,clamp(Math.round(15-t*9-(edge?4:0)+Math.sin(time*17+r+k)*1.2),3,15),clamp(9-Math.floor(t*8)-(edge?2:0),1,9))}}
@@ -951,7 +1093,7 @@ SC.cake={rx:0.26,amb:14,rotate:false,hint:'swipe across the flames<br>blow · or
     if(!cake.cloud)buildCake();
     cake.candles.forEach(c=>{c.lit=true;c.hp=1;c.ember=0;c.relit=false;c.pending=false});cake.done=false;cake.wind=0;
     const t=isTouch()?'Shake your phone, blow into the mic, or swipe across the flames.':'Blow into your mic, or swipe across the flames.';
-    say('Every birthday begins with a wish, {name}. Make yours, then put out the candles. '+t,26);
+    say(CONFIG.cake.intro+' '+t,26);
     setTools('<button class="btn sm" id="micBtn">[ blow into mic ]</button><span class="st" id="micSt"></span>',el=>{
       el.querySelector('#micBtn').onclick=async()=>{const ok=await enableMic(),b=el.querySelector('#micBtn'),s=el.querySelector('#micSt');
         if(ok){b.textContent='[ mic on ✓ ]';s.textContent='go on, blow!'}else if(ok===false){b.textContent='[ blow into mic ]';s.textContent=''}
@@ -994,21 +1136,21 @@ function releaseLantern(xc,wish,d0,quiet){
 }
 function skyWish(text){
   const xr=isWide()?[COLS*0.4,COLS*0.95]:[COLS*0.12,COLS*0.88];
-  const t=(text||'').trim()||CONFIG.lanternWishes[sky.released%CONFIG.lanternWishes.length];
+  const t=(text||'').trim()||CONFIG.hopes[sky.released%CONFIG.hopes.length];
   return t;
 }
 function userRelease(xc,text){
   const xr=isWide()?[COLS*0.38,COLS*0.96]:[COLS*0.1,COLS*0.9];
   const wt=skyWish(text);releaseLantern(clamp(xc,xr[0],xr[1]),wt);sky.sent.push(wt);sky.released++;
-  if(sky.released===1)say('Look at it go. Send up as many as you like, {name}.');
-  if(sky.released===3){say('Every one of them is carrying something good your way. ✦');setCTA('[ watch them become stars → ]',()=>goTo('stars'))}
+  if(sky.released===1)say(CONFIG.sky.first);
+  if(sky.released===3){say(CONFIG.sky.three);setCTA(CONFIG.sky.cta,()=>goTo('stars'))}
 }
 SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
   enter(){
     sky.l=[];sky.released=0;sky.n=0;sky.nextAmb=0;labelsEl.innerHTML='';
     const xr=isWide()?[COLS*0.4,COLS*0.97]:[COLS*0.08,COLS*0.92];
     for(let i=0;i<9;i++){const L=releaseLantern(rnd(xr[0],xr[1]),null,1,true);L.y=rnd(ROWS*0.12,ROWS*0.78)}
-    say('Every wish needs somewhere to go, {name}. Write yours and send it up in a lantern, or just tap the sky.');
+    say(CONFIG.sky.intro);
     setTools('<form id="wf"><input id="wishIn" maxlength="46" placeholder="write a wish…" autocomplete="off"><button class="btn sm" type="submit">[ release ✦ ]</button></form>',el=>{
       el.querySelector('#wf').onsubmit=e=>{e.preventDefault();const i=el.querySelector('#wishIn');
         userRelease(rnd(isWide()?COLS*0.5:COLS*0.3,isWide()?COLS*0.85:COLS*0.7),i.value);i.value=''}});
@@ -1054,7 +1196,8 @@ function layoutStars(){
   for(let i=0;i<40&&sg.decoys.length<24;i++){
     const fx=wide?0.42+0.55*r():0.05+0.9*r(),fy=0.14+0.52*r(),px=fx*W,py=fy*H;
     if(Math.hypot(px-cx,(py-cy)*1.1)<size*0.62)continue;
-    sg.decoys.push({px,py,lit:!!prevLit[sg.decoys.length],t:0,ph:r()*TAU,wish:sky.sent[sg.decoys.length]||null})}
+    const ix=sg.decoys.length,M=CONFIG.memories.length;
+    sg.decoys.push({px,py,lit:!!prevLit[ix],t:0,ph:r()*TAU,mem:ix<M,wish:(ix<M?CONFIG.memories[ix]:sky.sent[ix-M])||null})}
 }
 function line(a,b,prog,mat,lvl,fg){
   const x0=a.px/cw,y0=a.py/ch,x1=b.px/cw,y1=b.py/ch,dx=x1-x0,dy=y1-y0,n=Math.max(Math.abs(dx),Math.abs(dy))|0;if(!n)return;
@@ -1077,22 +1220,26 @@ function lightHeart(s){
   if(sg.heart.every(h=>h.lit)&&!sg.done)later(finishStars,900);
 }
 function finishStars(){
-  sg.done=true;sparkle();fireworks();say('There it is: a heart the sky wrote just for you, {name}. ♥');
-  later(()=>setCTA('[ see what grows → ]',()=>goTo('tree')),2600);
+  sg.done=true;sparkle();fireworks();say(CONFIG.stars.done);
+  later(()=>setCTA(CONFIG.stars.cta,()=>goTo('tree')),2600);
 }
-function starWish(d){
-  const el=document.createElement('div');el.className='lw st';el.textContent='“'+d.wish+'”';el.style.transform='translate('+d.px+'px,'+(d.py+16)+'px) translate(-50%,0)';el.style.opacity=0;
+const wq=[];let wBusy=false;
+function starWish(d){wq.push(d);if(!wBusy)nextWish()}          // one memory at a time, so they never pile up
+function nextWish(){const d=wq.shift();if(!d||st.scene!=='stars'){wq.length=0;wBusy=false;return}wBusy=true;showWish(d);setTimeout(nextWish,2300)}
+function showWish(d){
+  const el=document.createElement('div');el.className='lw st';el.textContent=d.mem?d.wish:'“'+d.wish+'”';const half=Math.min(140,W*0.36),lx=clamp(d.px,half,W-half);el.style.transform='translate('+lx+'px,'+(d.py+16)+'px) translate(-50%,0)';el.style.opacity=0;
   labelsEl.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity=1}));
-  setTimeout(()=>{el.style.opacity=0},3600);setTimeout(()=>el.remove(),4800);
+  setTimeout(()=>{el.style.opacity=0},3300);setTimeout(()=>el.remove(),4500);
 }
 function probe(x,y){
   for(const s of sg.heart)if(!s.lit&&Math.hypot(s.px-x,s.py-y)<sg.R)lightHeart(s);
   for(const d of sg.decoys)if(!d.lit&&Math.hypot(d.px-x,d.py-y)<sg.R*0.8){d.lit=true;d.t=(performance.now()-st.t0)/1000;chime(5+((Math.random()*4)|0),0.05);if(d.wish)starWish(d)}
 }
-SC.stars={rx:0.3,amb:0,rotate:false,hint:'drag across the stars',
+SC.stars={rx:0.3,amb:0,rotate:false,hint:'drag across the stars<br>the golden ones remember',
+  leave(){wq.length=0;wBusy=false;labelsEl.innerHTML=''},
   enter(){
     sg.lit=0;sg.done=false;sg.hint=false;sg.edges=[];sg.heart=[];sg.decoys=[];layoutStars();
-    say(sky.sent.length?'Your lanterns rose until they were stars, {name}. Drag across them, and see what they spell.':'Connect the stars, {name}. Drag your finger across them. The sky has something to tell you.');
+    say(CONFIG.stars.intro);
     setTools('<button class="btn sm" id="hintBtn">[ show a hint ]</button>',el=>{el.querySelector('#hintBtn').onclick=()=>{sg.hint=!sg.hint;el.querySelector('#hintBtn').textContent=sg.hint?'[ hide hint ]':'[ show a hint ]'}});
   },
   render(time,dt){
@@ -1120,18 +1267,102 @@ function gust(){
   st.gust=1;chime(2,0.06);
   for(let i=0;i<120;i++)parts.push({x:rnd(-10,COLS*0.9),y:rnd(-6,ROWS*0.6),vx:rnd(6,18),vy:rnd(2,9),ph:rnd(0,TAU),life:99,max:99,g:Math.random()<0.5?TICK:TILDE,
     m:Math.random()<0.7?5:2,z:Math.random()<0.5?-40:40,grav:0,sway:1.5,amb:true,lvl:6+((Math.random()*9)|0)});
-  if(st.scene==='tree'&&st.treeDone)setCTA('[ ↺ read it from the beginning ]',restartStory);
 }
 SC.tree={rx:0.14,amb:70,hint:'drag to turn it<br>shake for blossoms',
   enter(){
-    st.grow=0;st.growOn=true;st.treeDone=false;let k=0;
-    const nxt=()=>{if(st.scene!=='tree')return;say(CONFIG.finale[k]);k++;
-      if(k<CONFIG.finale.length)later(nxt,6600);else later(()=>{st.treeDone=true;setCTA('[ shake the tree ✦ ]',gust)},5200)};
-    later(nxt,2400);
+    st.grow=0;st.growOn=true;st.treeDone=false;
+    later(()=>playLines(CONFIG.promises,()=>{st.treeDone=true;setCTA(CONFIG.promiseCta,()=>goTo('letter'))},3400),2400);
   },
   render(time){swayMul=1+st.gust*5;renderCloud(tree,time,st.grow,true);swayMul=1},
   tap(x,y){burst(x,y,40,[5,2],8,12,2);st.gust=Math.max(st.gust,0.3)},
   shake(){gust()}
+};
+
+/* ======================================================================
+   CHAPTER VII · THE LETTER — the blossoms gather into her, and he asks again
+   ====================================================================== */
+const LT={cells:null,t:0,mx:-1,my:-1,mt:0,pulse:0,voice:null,voiceOk:false,asked:false};
+let PB=null;
+function pbox(){   // the visible part of the portrait (the vignette leaves empty margins)
+  if(PB)return PB;const P=window.PORTRAIT;if(!P)return null;
+  let a=1e9,b=-1,c=1e9,d=-1;
+  for(let j=0;j<P.rows;j++)for(let i=0;i<P.cols;i++)if(P.g[j*P.cols+i]!==' '&&parseInt(P.l[j*P.cols+i],16)>=7){if(i<a)a=i;if(i>b)b=i;if(j<c)c=j;if(j>d)d=j}
+  return PB={i0:a,i1:b,j0:c,j1:d,w:b-a+1,h:d-c+1};
+}
+function letterFs(){
+  const B=pbox();if(!B)return 0;
+  const wide=isWide(),base=clamp(Math.min(W,H)/100,6,10);
+  return clamp(Math.min(base,(wide?W*0.52:W*0.98)/(B.w*0.6),(wide?H*0.84:H*0.5)/(B.h*1.18)),3.2,10);
+}
+function buildLetter(){
+  const P=window.PORTRAIT;LT.cells=[];if(!P)return;
+  const R=rng(7),petals=[TILDE,TICK,gi("'"),1];
+  for(let j=0;j<P.rows;j++)for(let i=0;i<P.cols;i++){
+    const k=j*P.cols+i,chr=P.g[k];if(chr===' ')continue;const g=gi(chr);if(g<1)continue;
+    const dx=(i-P.cols*0.5)/(P.cols*0.5),dy=(j-P.rows*0.42)/(P.rows*0.5),a=R()*TAU,rr=0.7+R()*1.1;
+    LT.cells.push({i,j,g,l:parseInt(P.l[k],16),m:+P.m[k],f:petals[(R()*4)|0],fm:R()<0.6?5:2,
+      sx:Math.cos(a)*P.cols*rr*0.55,sy:Math.sin(a)*P.rows*rr*0.55,d:0.4+Math.hypot(dx,dy)*2.8+R()*1.8,ox:0,oy:0,vx:0,vy:0,ph:R()*TAU});
+  }
+}
+function loadVoice(){
+  if(LT.voice||!CONFIG.voice)return;const a=new Audio();a.preload='auto';
+  a.addEventListener('canplaythrough',()=>{LT.voiceOk=true});a.addEventListener('error',()=>{LT.voiceOk=false});a.src=CONFIG.voice;LT.voice=a;
+}
+function afterLetter(){
+  if(LT.voiceOk&&LT.voice){
+    say(CONFIG.voiceLine);
+    setCTA('[ ▶ play it ]',()=>{setCTA('');duck(true);LT.voice.currentTime=0;
+      LT.voice.onended=()=>{duck(false);askNow()};LT.voice.play().catch(()=>{duck(false);askNow()})});
+  }else askNow();
+}
+function askNow(){
+  if(LT.asked||st.scene!=='letter')return;LT.asked=true;setCTA('');
+  say(CONFIG.ask);
+  setTools('<button class="btn sm" id="y1">[ '+CONFIG.yes[0]+' ]</button><button class="btn sm" id="y2">[ '+CONFIG.yes[1]+' ]</button><button class="btn sm" id="nb">[ '+CONFIG.no+' ]</button>',el=>{
+    el.querySelector('#y1').onclick=yay;el.querySelector('#y2').onclick=yay;
+    const nb=el.querySelector('#nb');
+    const dodge=e=>{if(e&&e.preventDefault)e.preventDefault();nb.style.position='fixed';nb.style.zIndex=7;
+      const w=nb.offsetWidth||60,h=nb.offsetHeight||34;nb.style.left=rnd(12,Math.max(14,W-w-12))+'px';nb.style.top=rnd(H*0.12,Math.max(H*0.2,H-h-80))+'px';chime((Math.random()*5)|0,0.04)};
+    nb.addEventListener('mouseenter',dodge);nb.addEventListener('touchstart',dodge,{passive:false});nb.addEventListener('click',dodge);
+  });
+}
+function yay(){
+  setTools('');say(CONFIG.yay);LT.pulse=1;fireworks();sparkle();puff();
+  [1,2,5,6].forEach((m,i)=>later(()=>heartShell(rnd(W*0.45,W*0.85),rnd(H*0.25,H*0.5),rnd(1.0,1.6),m),i*500));
+  later(()=>setCTA('[ ↺ read it from the beginning ]',restartStory),4200);
+}
+SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch her<br>and the petals move',
+  enter(){
+    if(!LT.cells)buildLetter();LT.t=0;LT.asked=false;LT.pulse=0;
+    $('#head').classList.remove('show');loadVoice();
+    later(()=>playLines(CONFIG.letter,afterLetter,3600),2800);
+  },
+  leave(){LT.asked=false;if(LT.voice){LT.voice.pause();duck(false)}},
+  render(time,dt){
+    const P=window.PORTRAIT;LT.t+=dt;LT.pulse*=Math.pow(0.1,dt);
+    if(!P||!LT.cells)return;
+    const B=pbox(),wide=isWide(),ox=Math.round((wide?COLS*0.68:COLS*0.5)-(B.i0+B.i1)/2),oy=wide?Math.round(ROWS*0.5-(B.j0+B.j1)/2):Math.round(56/ch-B.j0),boost=clamp(Math.round((6-fs)*1.1),0,3);
+    const cs=LT.cells,active=LT.mx>=0&&performance.now()-LT.mt<250,pl=(LT.pulse*4)|0;
+    for(let n=0;n<cs.length;n++){const c=cs[n],tt=LT.t-c.d;if(tt<0)continue;
+      const e=tt>=2.4?1:tt/2.4,tx=ox+c.i,ty=oy+c.j;let x,y,g=c.g,l=c.l,m=c.m;
+      if(e<1){                                           // a petal, spiralling in
+        const k=ease(e),r=1-k,th=r*2.4,co=Math.cos(th),sn=Math.sin(th),sx=c.sx*r,sy=c.sy*r;
+        x=tx+sx*co-sy*sn;y=ty+(sx*sn+sy*co)*0.5;g=c.f;m=c.fm;l=5+((k*10)|0);
+      }else{
+        if(active){const px=(tx+c.ox-LT.mx)*0.55,py=ty+c.oy-LT.my,d2=px*px+py*py;
+          if(d2<110){const d=Math.sqrt(d2)+0.2,f=1-d/10.5;if(f>0){c.vx+=px/d*f*f*330*dt;c.vy+=py/d*f*f*170*dt}}}
+        c.vx+=(-c.ox*20-c.vx*4.5)*dt;c.vy+=(-c.oy*20-c.vy*4.5)*dt;c.ox+=c.vx*dt;c.oy+=c.vy*dt;
+        x=tx+c.ox;y=ty+c.oy;
+        l=Math.min(15,l+boost+((Math.max(0,1-(tt-2.4)*1.4)*5)|0)+pl);
+        if(m===5||m===6||m===1)l=clamp(l+Math.round(Math.sin(time*1.7+c.ph)*1.2),2,15);
+        if(Math.abs(c.ox)+Math.abs(c.oy)>1.4)g=c.f;
+      }
+      put(Math.round(x),Math.round(y),100,m,l,g);
+    }
+  },
+  move(x,y){LT.mx=x/cw;LT.my=y/ch;LT.mt=performance.now()},
+  tap(x,y){LT.mx=x/cw;LT.my=y/ch;LT.mt=performance.now();burst(x,y,36,[1,2,5],6,10,1.6);LT.pulse=Math.max(LT.pulse,0.5);chime(5+((Math.random()*4)|0),0.06)},
+  shake(){LT.pulse=1;burst(W*0.5,H*0.4,60,[1,2,5,6],4,16,2)}
 };
 
 /* -------------------------------------------------------------- start */
@@ -1146,6 +1377,8 @@ $('#begin').addEventListener('click',()=>{
   setTimeout(()=>{$('#foot').classList.remove('hide');if(st.scene==='gift')giftIntro()},2300);
 });
 window.addEventListener('resize',()=>{resize();makeStars();if(st.scene==='stars')layoutStars()});
+loadTracksOnce();loadVoice();
+if(location.search.includes('dbg'))window.__dbg=()=>({ac,mix,bus,sfxBus,musicOn});
 resize();makeStars();buildRose(0);buildNav();SC.gift.enter();$('#br').innerHTML=SC.gift.hint;
 // preview hooks for screenshots:  ?scene=cake&out=2   ?scene=stars&lit=all   ?scene=gift&open=1   (#preview unlocks every chapter)
 const q=new URLSearchParams(location.search);
@@ -1156,6 +1389,7 @@ if(q.get('scene')){
   else{goTo(s,true);$('#head').classList.add('show');
     if(s==='gift'){$('#head').classList.remove('show');const pg=+(q.get('prog')||0);gift.prog=pg;if(q.get('open'))later(()=>{giftPop();gift.t=+q.get('open')},60)}
     if(s==='tree')st.grow=1.3;
+    if(s==='letter'){st.timers.forEach(clearTimeout);st.timers=[];LT.t=+(q.get('t')||14);if(q.get('stage')==='ask')askNow();else if(q.get('line')){playLines(CONFIG.letter.slice(+q.get('line')),afterLetter,3600)}}
     if(s==='cake'&&q.get('out'))later(()=>cake.candles.slice(0,+q.get('out')).forEach(c=>{c.lit=false;c.hp=0;c.ember=q.get('ember')?9:0;c.relit=true}),50);
     if(s==='cake'&&q.get('wind'))later(()=>{cake.swipe=+q.get('wind')},300);
     if(s==='stars'&&q.get('lit'))later(()=>{const n=q.get('lit')==='all'?99:+q.get('lit');sg.heart.slice(0,n).forEach(h=>{h.lit=true;h.t=-5});sg.lit=Math.min(n,sg.heart.length);

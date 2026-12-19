@@ -1,3 +1,20 @@
-Put the song file here, named exactly:  teenage-dream.mp3
-(The page plays it on loop after the first tap. If the file is missing, a soft
-generated melody plays instead so the page is never silent.)
+MUSIC
+-----
+The site already has an original score (written in code, in js) that changes with every chapter. It always plays.
+
+You can ALSO give any chapter a real song:
+
+  1. Put the mp3 in this folder, e.g.  teenage-dream.mp3
+  2. In index.html, find  CONFIG.tracks  at the top of the script. By default:
+         tracks: { letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', artist: 'olivia rodrigo' } }
+     That means: in the last chapter (the letter), the score fades out and "teenage dream" fades in.
+     Add more lines to give other chapters their own song (the keys are: gift, rose, cake, sky, stars, tree, letter).
+  3. If a file is missing, that chapter simply keeps the original score. Nothing breaks.
+
+I did not include any copyrighted songs. You supply the mp3.
+
+VOICE NOTE (optional, and the most personal thing you can add)
+-------------------------------------------------------------
+Record 20-30 seconds of yourself (a happy birthday, or humming) and save it as  voice.mp3  in this folder.
+At the end of the letter, a button  [ > play it ]  appears. The music ducks while it plays, then the question comes.
+If voice.mp3 is not here, that step is skipped.
