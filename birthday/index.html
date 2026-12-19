@@ -64,6 +64,20 @@
   #next{opacity:0;transition:opacity 1s}
   #next.show{opacity:1}
   #next:not(.show){pointer-events:none}
+  #foot{transition:opacity .5s ease}
+  #foot.hide{opacity:0}
+  #card{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;
+        opacity:0;transition:opacity .7s ease;text-align:center;background:radial-gradient(60% 40% at 50% 50%,rgba(8,1,5,.78),rgba(8,1,5,0) 100%)}
+  #card.show{opacity:1}
+  #card .ck{font-family:var(--mono);font-size:12px;letter-spacing:.6em;text-transform:uppercase;color:var(--blush);padding-left:.6em}
+  #card .ct{font-style:italic;font-weight:500;font-size:clamp(40px,8vh,84px);line-height:1;color:var(--ink);text-shadow:0 0 30px rgba(255,70,120,.6)}
+  #card .rule{font-family:var(--mono);color:var(--rose);letter-spacing:.5em;font-size:12px;opacity:.8}
+  #scenes button b{font-weight:700;margin-right:6px;opacity:.75}
+  #scenes button.on b{color:var(--rose);opacity:1}
+  #scenes button.locked{opacity:.25;pointer-events:none}
+  #scenes button.done{color:rgba(255,194,212,.9)}
+  .lw.st{transition:opacity 1s ease}
+  @media (max-width:1060px){#scenes button span{display:none}#scenes button.on span{display:inline}}
   #labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
   .lw{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-weight:500;font-size:clamp(14px,2.2vh,19px);color:#ffe3a3;
       text-shadow:0 0 12px rgba(255,190,80,.85),0 1px 6px rgba(0,0,0,.75);will-change:transform,opacity}
@@ -100,6 +114,7 @@
     #foot{bottom:58px}
     #scenes{position:fixed;left:0;right:0;top:auto;bottom:max(1.2vh,10px);justify-content:center;gap:2px}
     #scenes button{padding:6px 9px;letter-spacing:.06em}
+    #scenes button b{margin-right:4px}
   }
 
   /* ---------- wide screens: words on the left, the flower on the right ---------- */
@@ -135,13 +150,9 @@
 
 <div id="tl" class="corner">~/for-<b id="tlName">tanishka</b> <span style="opacity:.6">♥ v1.0</span></div>
 
-<div id="scenes" class="corner">
-  <button data-scene="rose" class="on"><b class="br">[ </b>rose<b class="br"> ]</b></button>
-  <button data-scene="cake"><b class="br">[ </b>cake<b class="br"> ]</b></button>
-  <button data-scene="sky"><b class="br">[ </b>sky<b class="br"> ]</b></button>
-  <button data-scene="stars"><b class="br">[ </b>stars<b class="br"> ]</b></button>
-  <button data-scene="tree"><b class="br">[ </b>tree<b class="br"> ]</b></button>
-</div>
+<div id="scenes" class="corner"></div>
+
+<div id="card"><span class="ck" id="ck"></span><span class="ct" id="ct"></span><span class="rule">· · ·</span></div>
 
 <div id="bl" class="corner">
   <button id="music" aria-label="toggle music"><span>♪</span><span class="track" id="track">teenage dream · olivia rodrigo</span><span id="eq">▂▅▃</span></button>
@@ -185,6 +196,7 @@ const CONFIG = {
   ],
   lanternWishes: ['may you laugh until it hurts','every dream you keep quiet, come true','more mornings that feel like Sundays','someone who always saves you a seat','all the little things, and the big ones too','health, and hearts that are kind to you'],
   finale: [
+    'And where the stars wrote that heart, something began to grow.',
     'I hope this year gives you every little thing you have been quietly wishing for.',
     'And whenever you need a reason to smile, remember someone is thinking of you, right now.',
     'Happy Birthday, {name}. ♥'
@@ -219,7 +231,7 @@ const cv=$('#c'), ctx=cv.getContext('2d');
 const GLYPHS=" .:-=+*#%@♥~'o\"`,;/\\|()_^<>vV", G=GLYPHS.length;
 const gi=c=>GLYPHS.indexOf(c);   // 0..9 = brightness ramp, rest = particles
 const H_=10, TILDE=11, TICK=12;
-let W,H,DPR,fs,cw,ch,COLS,ROWS,atlas,gw,gh,tpr,zb,gl,cl,mt;
+let W,H,DPR,fs,cw,ch,COLS,ROWS,atlas,gw,gh,tpr,zb,gl,cl,mt,noise;
 
 function resize(){
   DPR=Math.min(window.devicePixelRatio||1,2);
@@ -227,6 +239,7 @@ function resize(){
   cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
   fs=clamp(Math.min(W,H)/100,6,10); cw=fs*0.6; ch=fs*1.18;
   COLS=Math.ceil(W/cw);ROWS=Math.ceil(H/ch);
+  noise=new Float32Array(COLS*ROWS);for(let i=0;i<noise.length;i++)noise[i]=Math.random();
   zb=new Float32Array(COLS*ROWS);gl=new Uint8Array(COLS*ROWS);cl=new Uint8Array(COLS*ROWS);mt=new Uint8Array(COLS*ROWS);
   buildAtlas();
 }
@@ -406,14 +419,23 @@ const tree=(()=>{
 const LX=-0.42,LY=0.66,LZ=0.62;
 const camD=7;
 const view={ry:0.4,rx:0.62,S:100,cx:0,cy:0,cwy:0};
-let swayMul=1;
+let swayMul=1,model=null;
+function setModel(rx,ry,rz,sc,tx,ty,tz){
+  if(rx===undefined){model=null;return}
+  const a=Math.cos(rx),b=Math.sin(rx),c=Math.cos(ry),d=Math.sin(ry),e=Math.cos(rz),f=Math.sin(rz);
+  // R = Rz * Ry * Rx
+  const m=[c*e, -f*a+e*d*b, f*b+e*d*a,  c*f, e*a+f*d*b, -e*b+f*d*a,  -d, c*b, c*a];
+  model={r:m,s:sc,tx,ty,tz};
+}
 function renderCloud(c,time,grow,twinkleMat){
   const {pos,nrm,ao,mat,seed,birth,sway,n}=c;
   const cyR=Math.cos(view.ry),syR=Math.sin(view.ry),cxR=Math.cos(view.rx),sxR=Math.sin(view.rx);
   const S=view.S,cx0=view.cx,cy0=view.cy,wy=view.cwy;
   for(let i=0;i<n;i++){
     if(birth&&birth[i]>grow)continue;
-    let x=pos[3*i],y=pos[3*i+1]-wy,z=pos[3*i+2];
+    let x=pos[3*i],y=pos[3*i+1],z=pos[3*i+2];
+    if(model){const X=x,Y=y,Z=z,r=model.r,k=model.s;x=k*(r[0]*X+r[1]*Y+r[2]*Z)+model.tx;y=k*(r[3]*X+r[4]*Y+r[5]*Z)+model.ty;z=k*(r[6]*X+r[7]*Y+r[8]*Z)+model.tz}
+    y-=wy;
     if(sway){const w=sway[i];if(w)x+=Math.sin(time*1.1+y*1.7+z)*w*swayMul}
     const x1=x*cyR+z*syR,z1=-x*syR+z*cyR;
     const y2=y*cxR-z1*sxR,z2=y*sxR+z1*cxR;
@@ -422,7 +444,8 @@ function renderCloud(c,time,grow,twinkleMat){
     const ix=(sx/cw)|0,iy=(sy/ch)|0;
     if(ix<0||iy<0||ix>=COLS||iy>=ROWS)continue;
     const cidx=iy*COLS+ix;if(z2<=zb[cidx])continue;
-    const nx0=nrm[3*i],ny0=nrm[3*i+1],nz0=nrm[3*i+2];
+    let nx0=nrm[3*i],ny0=nrm[3*i+1],nz0=nrm[3*i+2];
+    if(model){const r=model.r,X=nx0,Y=ny0,Z=nz0;nx0=r[0]*X+r[1]*Y+r[2]*Z;ny0=r[3]*X+r[4]*Y+r[5]*Z;nz0=r[6]*X+r[7]*Y+r[8]*Z}
     const nx1=nx0*cyR+nz0*syR,nz1=-nx0*syR+nz0*cyR;
     const ny2=ny0*cxR-nz1*sxR,nz2=ny0*sxR+nz1*cxR;
     let d=nx1*LX+ny2*LY+nz2*LZ;d=d<0?-d*0.8:d;
@@ -491,14 +514,19 @@ function drawBackdrop(time,scene){
 }
 
 /* ----------------------------------------------------------- app state */
-const st={scene:'rose',started:false,bloom:0,bloomOn:false,pulse:0,grow:0,growOn:false,gust:0,dragging:false,vy:0.0,timers:[],t0:performance.now(),last:performance.now()};
+const st={scene:'gift',started:false,bloom:0,bloomOn:false,pulse:0,grow:0,growOn:false,gust:0,dragging:false,vy:0.0,timers:[],t0:performance.now(),last:performance.now()};
 const SC={};                                   // scenes live further down
 const isWide=()=>W>=900&&W/H>=1.25;
 const later=(fn,ms)=>{const id=setTimeout(fn,ms);st.timers.push(id);return id};
 function layout(){
   const wide=isWide(),portrait=H>W*1.05,s=st.scene;
   view.cx=wide?W*0.67:W/2;view.cy=H*(wide?0.5:portrait?0.48:0.5);
-  if(s==='rose'){
+  if(s==='gift'){
+    const k=gift.phase==='idle'?0:ease(clamp(gift.t/2.6,0,1));
+    const S0=wide?Math.min(H*0.52/1.9,W*0.42/2.2):Math.min(H*(portrait?0.3:0.5)/1.9,W*0.74/2.2);
+    view.S=lerp(S0,S0*0.62,k);view.cwy=lerp(0.8,1.65,k);
+    if(!wide)view.cy=H*(portrait?0.46:0.5);
+  }else if(s==='rose'){
     if(wide){view.S=Math.min(H*0.86/3.1,W*0.56/2.3);view.cwy=0.1}
     else{view.S=Math.min(H*(portrait?0.48:0.62)/3.1,W*0.88/2.3);view.cwy=0;view.cy=H*(portrait?0.48:0.53)}
   }else if(s==='cake'){
@@ -522,24 +550,31 @@ function frame(now){
   if(st.bloomOn&&st.bloom<1)st.bloom=Math.min(1,st.bloom+dt/6.5);
   if(st.growOn&&st.grow<1.3)st.grow=Math.min(1.3,st.grow+dt/8);
   st.pulse*=Math.pow(0.04,dt);st.gust*=Math.pow(0.25,dt);motion.lvl*=Math.pow(0.02,dt);micTick();
-  if(!st.dragging){view.ry+=(st.vy)*dt;st.vy+=((st.started?0.28:0.16)-st.vy)*Math.min(1,dt*0.9)}
+  if(st.scene==='gift'){view.ry=0.62+0.2*Math.sin(time*0.5);st.vy=0}
+  else if(!st.dragging){view.ry+=(st.vy)*dt;st.vy+=((st.started?0.28:0.16)-st.vy)*Math.min(1,dt*0.9)}
   zb.fill(-1e10);gl.fill(0);
   layout();
   drawBackdrop(time,st.scene);
+  if(st.trans){const T=st.trans;T.t+=dt;
+    if(!T.swapped&&T.t>=0.95){T.swapped=true;T.swap()}
+    if(!T.textOk&&T.t>=1.9){T.textOk=true;$('#foot').classList.remove('hide');flushSay()}
+    if(T.t>=T.dur)endTrans()}
   const sc=SC[st.scene];sc.render(time,dt);
   const want=Math.round((sc.amb||0)*(st.started?1:0.35));
   let amb=0;for(const p of parts)if(p.amb)amb++;
   if(amb<want&&Math.random()<0.5)spawnAmbient(st.scene);
   updateParts(dt,time);
+  if(st.trans)dissolve(st.trans);
   present();
   requestAnimationFrame(frame);
 }
 
 /* --------------------------------------------------------- interaction */
 let down=null,lastMove={x:0,y:0,t:0};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);down={t:performance.now(),moved:0};st.dragging=true;st.vy=0;
+cv.addEventListener('pointerdown',e=>{if(st.trans)return;cv.setPointerCapture(e.pointerId);down={t:performance.now(),moved:0};st.dragging=true;st.vy=0;
   lastMove={x:e.clientX,y:e.clientY,t:performance.now()};const sc=SC[st.scene];if(sc.down&&st.started)sc.down(e.clientX,e.clientY)});
 cv.addEventListener('pointermove',e=>{
+  if(st.trans)return;
   const now=performance.now(),dx=e.clientX-lastMove.x,dy=e.clientY-lastMove.y,dtm=Math.max(1,now-lastMove.t),sc=SC[st.scene];
   if(sc.move&&st.started)sc.move(e.clientX,e.clientY,dx,dy,dtm,!!down);
   if(down){down.moved+=Math.abs(dx)+Math.abs(dy);
@@ -555,6 +590,7 @@ cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endP
 const wishEl=$('#wish'),dotsEl=$('#dots'),nextBtn=$('#next'),toolsEl=$('#tools'),labelsEl=$('#labels');
 let typer=null,ctaFn=null,wi=-1;
 function say(text,speed){
+  if(st.trans&&!st.trans.textOk){pendingSay=[text,speed];return}
   const t=text.replace(/\{name\}/g,CONFIG.name);let k=0;
   wishEl.classList.remove('done');wishEl.textContent='';clearInterval(typer);
   if(!t){wishEl.classList.add('done');return}
@@ -563,21 +599,53 @@ function say(text,speed){
 function setCTA(label,fn){ctaFn=fn||null;nextBtn.textContent=label||'';nextBtn.classList.toggle('show',!!label)}
 function setTools(html,wire){toolsEl.innerHTML=html||'';if(wire)wire(toolsEl)}
 nextBtn.addEventListener('click',()=>{if(ctaFn)ctaFn()});
+/* ---------------------------------------------------------- the story */
+const ORDER=['gift','rose','cake','sky','stars','tree'];
+const ROMAN=['i','ii','iii','iv','v','vi'];
+const CHAP={gift:['one','the gift'],rose:['two','the rose'],cake:['three','the wish'],sky:['four','the lanterns'],stars:['five','the stars'],tree:['six','the promise']};
+st.unlocked=new Set(['gift']);st.unlockAll=location.hash==='#preview';st.trans=null;
+const cardEl=$('#card');
+function buildNav(){
+  const nav=$('#scenes');nav.innerHTML='';
+  ORDER.forEach((id,i)=>{const b=document.createElement('button'),un=st.unlocked.has(id)||st.unlockAll;
+    b.dataset.scene=id;b.innerHTML='<b>'+ROMAN[i]+'</b><span>'+CHAP[id][1]+'</span>';
+    b.classList.toggle('locked',!un);b.classList.toggle('on',id===(st.trans?st.trans.to:st.scene));b.classList.toggle('done',un&&id!==st.scene);
+    b.onclick=()=>goTo(id);nav.appendChild(b)});
+}
+function showCard(s){
+  $('#ck').textContent='chapter '+CHAP[s][0];$('#ct').textContent=CHAP[s][1];
+  setTimeout(()=>cardEl.classList.add('show'),650);setTimeout(()=>cardEl.classList.remove('show'),2150);
+}
 function goTo(s,instant){
-  if(!SC[s]||(s===st.scene&&!instant))return;
-  document.querySelectorAll('#scenes button').forEach(x=>x.classList.toggle('on',x.dataset.scene===s));
-  const apply=()=>{
+  if(!SC[s]||st.trans)return;if(s===st.scene&&!instant)return;
+  st.unlocked.add(s);
+  const swap=()=>{
     const prev=SC[st.scene];if(prev&&prev.leave)prev.leave();
     st.timers.forEach(clearTimeout);st.timers=[];clearInterval(typer);
     st.scene=s;view.rx=SC[s].rx!=null?SC[s].rx:0.4;parts.length=0;
     dotsEl.style.display='none';setTools('');setCTA('');wishEl.textContent='';
     $('#br').innerHTML=SC[s].hint||'';
-    SC[s].enter();cv.classList.remove('fade');
+    SC[s].enter();buildNav();
   };
-  if(instant){apply();return}
-  cv.classList.add('fade');setTimeout(apply,460);
+  if(instant){swap();return}
+  st.trans={t:0,dur:2.5,to:s,swapped:false,textOk:false,swap};
+  $('#foot').classList.add('hide');showCard(s);buildNav();
 }
-document.querySelectorAll('#scenes button').forEach(b=>b.addEventListener('click',()=>goTo(b.dataset.scene)));
+let pendingSay=null;
+function flushSay(){if(pendingSay){const a=pendingSay;pendingSay=null;say(a[0],a[1])}}
+// wind-wipe: the old chapter blows away left→right in petals/sparks, the new one is revealed the same way
+function dissolve(T){
+  const t=T.t;let q,reveal=false;
+  if(t<0.95)q=ease(t/0.95);else if(t<1.35)q=1.05;else{q=ease(clamp((t-1.35)/1.05,0,1));reveal=true}
+  const n=COLS*ROWS;
+  for(let c=0;c<n;c++){const g=gl[c];if(!g)continue;const thr=0.72*noise[c]+0.28*((c%COLS)/COLS);
+    if(reveal?thr>q*1.02:thr<q*1.02){gl[c]=0;continue}
+    if(Math.abs(thr-q)<0.035&&q<1){gl[c]=Math.random()<0.5?6:5;mt[c]=6;cl[c]=15}}
+}
+function endTrans(){st.trans=null;buildNav()}
+function restartStory(){
+  st.bloom=0;st.bloomOn=false;st.grow=0;st.growOn=false;sky.sent=[];goTo('gift');
+}
 
 // rose wishes
 CONFIG.wishes.forEach(()=>dotsEl.appendChild(document.createElement('i')));
@@ -589,7 +657,7 @@ function typeWish(i){
 function roseNext(){
   const last=CONFIG.wishes.length-1;
   if(wi<last){wi++;typeWish(wi)}
-  else{fireworks();sparkle();wi=-1;setCTA('[ next: the cake → ]',()=>goTo('cake'));
+  else{fireworks();sparkle();wi=-1;setCTA('[ now, the candles → ]',()=>goTo('cake'));
     later(()=>say('Now, the candles…'),2600)}
 }
 function fireworks(){
@@ -690,11 +758,127 @@ function micTick(){
 const isTouch=()=>matchMedia('(pointer:coarse)').matches;
 
 /* ======================================================================
-   SCENE 1 · THE ROSE
+   CHAPTER I · THE GIFT  — tap it, rattle it, shake it… until it gives
+   ====================================================================== */
+function collector(){
+  const acc={P:[],N:[],M:[],A:[]};
+  const add=(nu,nv,f,mf)=>{const t=makeCloud(nu*nv,false);sheetInto(t,0,nu,nv,f);
+    for(let k=0;k<nu*nv;k++){const j=(k/nv)|0,i=k%nv,u=j/(nu-1),v=-1+2*i/(nv-1);
+      acc.P.push(t.pos[3*k],t.pos[3*k+1],t.pos[3*k+2]);acc.N.push(t.nrm[3*k],t.nrm[3*k+1],t.nrm[3*k+2]);acc.A.push(t.ao[k]);acc.M.push(mf(u,v))}};
+  const finish=()=>{const n=acc.A.length,c=makeCloud(n,false);c.pos.set(acc.P);c.nrm.set(acc.N);c.ao.set(acc.A);c.mat.set(acc.M);return c};
+  return {add,finish};
+}
+const gift={body:null,lid:null,prog:0,kick:0,phase:'idle',t:0,shown:-1};
+function trim(C,p0,p1,r){   // thin gold tube from p0 to p1 — gives the box crisp edges
+  const d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],l=Math.hypot(d[0],d[1],d[2]);d[0]/=l;d[1]/=l;d[2]/=l;
+  const a=Math.abs(d[1])<0.9?[0,1,0]:[1,0,0];
+  let e1=[d[1]*a[2]-d[2]*a[1],d[2]*a[0]-d[0]*a[2],d[0]*a[1]-d[1]*a[0]];const m=Math.hypot(e1[0],e1[1],e1[2]);e1=e1.map(x=>x/m);
+  const e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]];
+  C.add(Math.max(4,(l*26)|0),10,(u,v,o)=>{const th=(v+1)*Math.PI,c=Math.cos(th)*r,sn=Math.sin(th)*r;
+    for(let i=0;i<3;i++)o[i]=p0[i]+d[i]*l*u+e1[i]*c+e2[i]*sn;o[3]=0.95},()=>6);
+}
+function buildGift(){
+  const B=collector(),L=collector(),ANG=v=>(v+1)*Math.PI;
+  for(let k=0;k<4;k++){
+    const a=k*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
+    // outer wall (blush paper, gold ribbon band down the middle)
+    B.add(34,64,(u,v,o)=>{const lx=v*0.8,lz=0.8;o[0]=lx*c+lz*s;o[1]=u;o[2]=-lx*s+lz*c;o[3]=0.66+0.34*u},(u,v)=>Math.abs(v*0.8)<0.11?6:2);
+    // inner wall: warm gold glow you see once the lid is off
+    B.add(30,56,(u,v,o)=>{const lx=v*0.77,lz=0.77;o[0]=lx*c+lz*s;o[1]=0.02+u*0.98;o[2]=-lx*s+lz*c;o[3]=0.45+0.55*u},()=>6);
+    // lid wall
+    L.add(12,68,(u,v,o)=>{const lx=v*0.86,lz=0.86;o[0]=lx*c+lz*s;o[1]=1.0+u*0.26;o[2]=-lx*s+lz*c;o[3]=0.55+0.45*u},(u,v)=>Math.abs(v*0.86)<0.12?6:0);
+  }
+  B.add(28,28,(u,v,o)=>{o[0]=v*0.77;o[1]=0.03;o[2]=(u*2-1)*0.77;o[3]=1},()=>6);                       // floor
+  L.add(56,56,(u,v,o)=>{o[0]=v*0.86;o[1]=1.26;o[2]=(u*2-1)*0.86;o[3]=0.85},(u,v)=>(Math.abs(v*0.86)<0.12||Math.abs((u*2-1)*0.86)<0.12)?6:0);   // lid top
+  for(let k=0;k<4;k++){                                                                                // bow: four ribbon loops + a knot
+    const a=k*Math.PI/2+Math.PI/4,ca=Math.cos(a),sa=Math.sin(a);
+    L.add(54,10,(u,v,o)=>{const th=u*TAU,r=0.27+0.25*Math.cos(th),y=1.5+0.21*Math.sin(th),w=0.075*v;
+      o[0]=r*ca-w*sa;o[1]=y;o[2]=r*sa+w*ca;o[3]=0.5+0.5*(0.5+0.5*Math.sin(th))},()=>6);
+  }
+  L.add(10,20,(u,v,o)=>{const th=u*Math.PI,ph=(v+1)*Math.PI;o[0]=0.13*Math.sin(th)*Math.cos(ph);o[1]=1.36+0.13*Math.cos(th);o[2]=0.13*Math.sin(th)*Math.sin(ph);o[3]=1},()=>6);
+  for(let k=0;k<4;k++){                                                                                // gold trim: corner posts + rims
+    const a=k*Math.PI/2+Math.PI/4,b=(k+1)*Math.PI/2+Math.PI/4,R=0.8*Math.SQRT2,Rl=0.86*Math.SQRT2;
+    const c0=[R*Math.cos(a),0,R*Math.sin(a)],c1=[R*Math.cos(b),0,R*Math.sin(b)];
+    const l0=[Rl*Math.cos(a),0,Rl*Math.sin(a)],l1=[Rl*Math.cos(b),0,Rl*Math.sin(b)];
+    const at=(c,y)=>[c[0],y,c[2]];
+    trim(B,at(c0,0.02),at(c0,1.0),0.04);trim(B,at(c0,0.02),at(c1,0.02),0.04);
+    trim(L,at(l0,1.0),at(l0,1.26),0.05);trim(L,at(l0,1.0),at(l1,1.0),0.05);trim(L,at(l0,1.26),at(l1,1.26),0.05);
+  }
+  gift.body=B.finish();gift.lid=L.finish();
+}
+function giftReset(){gift.prog=0;gift.kick=0;gift.phase='idle';gift.t=0;gift.shown=-1}
+function giftPoke(a){if(gift.phase!=='idle')return;gift.prog=clamp(gift.prog+a,0,1.05);gift.kick=1;chime((gift.prog*8)|0,0.05)}
+function giftPop(){
+  gift.phase='pop';gift.t=0;gift.prog=1;puff();sparkle();st.pulse=1;
+  const P=[0,0,0];proj(0,1.1,0,P);burst(P[0],P[1],140,[6,2,5,0],10,20,2.4);
+  say('');setTools('');
+  later(()=>{gift.phase='done';
+    say('Oh. Look at that, {name}. It was a rose, still a bud. It has been waiting for you.');
+    setCTA('[ watch it bloom → ]',()=>goTo('rose'))},3600);
+}
+function giftBar(){
+  const n=Math.min(10,Math.floor(gift.prog*10));if(n===gift.shown)return;gift.shown=n;
+  const el=toolsEl.querySelector('#gp');if(el)el.textContent='['+'▮'.repeat(n)+'▯'.repeat(10-n)+']  '+(n<3?'a little tight…':n<7?'the ribbon is loosening…':'almost…');
+}
+function giftIntro(){
+  say(isTouch()?'Someone left this for you, {name}. Tied with a ribbon. Give it a good shake, or tap it, or rattle it with your finger.'
+                :'Someone left this for you, {name}. Tied with a ribbon. Tap it, or drag across it to rattle it, until it gives.',30);
+  setTools('<span class="st" id="gp"></span>');gift.shown=-1;giftBar();
+}
+SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
+  enter(){
+    if(!gift.body)buildGift();giftReset();sky.sent=[];st.bloom=0;st.bloomOn=false;lastRoseB=-1;buildRose(0);
+    $('#head').classList.remove('show');
+    if(st.started)giftIntro();
+  },
+  render(time,dt){
+    const g=gift;g.t+=dt;g.kick*=Math.pow(0.05,dt);
+    if(g.phase==='idle'){
+      g.prog=clamp(g.prog+motion.lvl*dt*0.9-dt*0.012,0,1.05);
+      if(g.prog>=1&&st.started)giftPop();
+      if(st.started)giftBar();
+    }
+    const amp=g.phase==='idle'?(0.006+g.prog*0.02+(0.035+0.10*g.prog)*g.kick):0;
+    const rx=amp*Math.sin(time*47),rz=amp*Math.cos(time*41),tx=amp*0.4*Math.sin(time*53);
+    // body
+    setModel(rx,0,rz,1,tx,0,0);renderCloud(gift.body,time,9,false);
+    // lid (+bow) lifts a crack while it strains, then flies off
+    let ly=g.phase==='idle'?0.012+0.06*g.prog*(0.5+0.5*Math.sin(time*11))+0.05*g.kick:0,lrx=rx,lrz=rz,ltx=tx,show=true;
+    if(g.phase!=='idle'){const t=g.t;ly=3.4*t*t+1.2*t;lrz=-2.8*t;lrx=1.6*t;ltx=1.8*t*t+0.3*t;show=ly<7}
+    if(show){setModel(lrx,0.5*g.t*(g.phase==='idle'?0:1),lrz,1,ltx,ly,0);renderCloud(gift.lid,time,9,false)}
+    // the rose rises out of the box
+    if(g.phase!=='idle'){
+      const t=Math.max(0,g.t-0.35),k=ease(clamp(t/2.2,0,1));
+      const bob=g.phase==='done'?0.04*Math.sin(time*1.6):0;
+      setModel(0,time*0.5,0,lerp(0.3,0.85,k),0,lerp(0.3,2.35,k)+bob,0);
+      if(lastRoseB!==0)buildRose(0);renderCloud(roseBody,time,9,false);renderCloud(rosePetals,time,9,false);
+    }
+    setModel();rimLight();
+    // light leaking from the crack grows with effort
+    if(g.phase==='idle'&&g.prog>0.08&&Math.random()<g.prog*1.4){
+      const P=[0,0,0];proj((Math.random()-0.5)*1.2,1.03,(Math.random()-0.5)*1.2,P);
+      parts.push({x:P[0]/cw,y:P[1]/ch,vx:rnd(-0.6,0.6),vy:-rnd(5,12)*(0.5+g.prog),ph:0,life:rnd(0.5,1),max:1,g:Math.random()<0.5?gi('|'):1,m:6,z:60,grav:0,sway:0,amb:false,lvl:15});
+    }
+    if(g.phase==='pop'&&Math.random()<0.5){
+      const P=[0,0,0];proj(0,1.0,0,P);
+      parts.push({x:P[0]/cw+rnd(-8,8),y:P[1]/ch,vx:rnd(-2,2),vy:-rnd(8,18),ph:0,life:rnd(0.6,1.4),max:1.4,g:Math.random()<0.4?H_:gi('|'),m:Math.random()<0.5?6:2,z:60,grav:0,sway:0,amb:false,lvl:15});
+    }
+  },
+  tap(){giftPoke(0.2);if(gift.phase==='done')burst(W*0.67,H*0.4,40,[5,2],8,12,2)},
+  move(x,y,dx,dy,dtm){if(gift.phase!=='idle')return;const d=Math.hypot(dx,dy);if(d>3){gift.prog=clamp(gift.prog+d*0.0007,0,1.05);gift.kick=Math.max(gift.kick,clamp(d/40,0,1))}},
+  shake(v){giftPoke(0.42*(0.6+v))}
+};
+
+
+/* ======================================================================
+   CHAPTER II · THE ROSE
    ====================================================================== */
 SC.rose={rx:0.62,amb:46,hint:'drag to turn it<br>tap for petals',
-  enter(){dotsEl.style.display='';if(!st.started)return;
-    if(wi>=0)typeWish(wi);else{say('Happy birthday, {name}. ♥');setCTA('[ next: the cake → ]',()=>goTo('cake'))}},
+  enter(){
+    dotsEl.style.display='';st.bloom=0;st.bloomOn=true;wi=-1;lastRoseB=-1;
+    setTimeout(()=>{if(st.scene==='rose')$('#head').classList.add('show')},900);
+    later(()=>{wi=0;typeWish(0)},4800);
+  },
   render(time){
     const b=st.bloom*(1-0.07*st.pulse);if(Math.abs(b-lastRoseB)>0.0015)buildRose(b);
     renderCloud(roseBody,time,9,false);renderCloud(rosePetals,time,9,false);rimLight();},
@@ -702,7 +886,7 @@ SC.rose={rx:0.62,amb:46,hint:'drag to turn it<br>tap for petals',
 };
 
 /* ======================================================================
-   SCENE 2 · THE CAKE  — swipe, shake or blow to put the candles out
+   CHAPTER III · THE CAKE  — swipe, shake or blow to put the candles out
    ====================================================================== */
 const cake={cloud:null,candles:[],wind:0,swipe:0,dir:1,done:false};
 function buildCake(){
@@ -745,8 +929,8 @@ function snuff(c,bx,by,quiet){
 }
 function cakeDone(){
   cake.done=true;sparkle();fireworks();st.pulse=1;
-  say('Wish received, {name}. ✦ Now I have to make it come true.');
-  later(()=>setCTA('[ next: send it to the sky → ]',()=>goTo('sky')),2600);
+  say('Wish received, {name}. ✦ But a wish this big needs somewhere to go.');
+  later(()=>setCTA('[ send it into the sky → ]',()=>goTo('sky')),2600);
 }
 function drawFlame(bx,by,z,k,time,c){
   const w=cake.wind,hp=c.hp,fh=Math.max(3,Math.round(view.S*0.25/ch*(0.55+0.45*hp)*(1-0.4*w))),lean=w*cake.dir*2.6;
@@ -767,7 +951,7 @@ SC.cake={rx:0.26,amb:14,rotate:false,hint:'swipe across the flames<br>blow · or
     if(!cake.cloud)buildCake();
     cake.candles.forEach(c=>{c.lit=true;c.hp=1;c.ember=0;c.relit=false;c.pending=false});cake.done=false;cake.wind=0;
     const t=isTouch()?'Shake your phone, blow into the mic, or swipe across the flames.':'Blow into your mic, or swipe across the flames.';
-    say('Make a wish, {name}. Then put out the candles. '+t,28);
+    say('Every birthday begins with a wish, {name}. Make yours, then put out the candles. '+t,26);
     setTools('<button class="btn sm" id="micBtn">[ blow into mic ]</button><span class="st" id="micSt"></span>',el=>{
       el.querySelector('#micBtn').onclick=async()=>{const ok=await enableMic(),b=el.querySelector('#micBtn'),s=el.querySelector('#micSt');
         if(ok){b.textContent='[ mic on ✓ ]';s.textContent='go on, blow!'}else if(ok===false){b.textContent='[ blow into mic ]';s.textContent=''}
@@ -794,7 +978,7 @@ SC.cake={rx:0.26,amb:14,rotate:false,hint:'swipe across the flames<br>blow · or
 };
 
 /* ======================================================================
-   SCENE 3 · THE SKY  — write a wish, send it up in a lantern
+   CHAPTER IV · THE SKY  — write a wish, send it up in a lantern
    ====================================================================== */
 const SPR=(()=>{const mk=rows=>{const out=[];rows.forEach((r,y)=>[...r].forEach((ch_,x)=>{if(ch_!==' ')out.push({x,y,g:gi(ch_),w:ch_==='@'?1:ch_==='#'?0.82:0.58})}));return {w:rows[0].length,h:rows.length,c:out}};
   return {
@@ -802,7 +986,7 @@ const SPR=(()=>{const mk=rows=>{const out=[];rows.forEach((r,y)=>[...r].forEach(
    XL:mk(["      ^^      ","    .-##-.    ","   /######\\   ","  /########\\  "," |##########| "," |@@@@@@@@@@| "," |@@@@@@@@@@| "," |##########| ","  \\########/  ","   \\######/   ","    '-vv-'    ","      ''      "]),
    M:mk(["  .^^.  "," /####\\ ","|@@@@@@|"," \\####/ ","  '--'  "]),
    S:mk([" .. ","(@@)"," '' "])}})();
-const sky={l:[],released:0,n:0,wind:0,nextAmb:0};
+const sky={l:[],released:0,n:0,wind:0,nextAmb:0,sent:[]};
 function releaseLantern(xc,wish,d0,quiet){
   const L={x:xc,y:ROWS*(isWide()?0.9:0.72),vy:-rnd(2.2,3.2),ph:rnd(0,TAU),s:d0||1,d:d0||1,fade:1,el:null,wish:null};
   if(wish){const el=document.createElement('div');el.className='lw';el.textContent=wish;labelsEl.appendChild(el);L.el=el}
@@ -815,16 +999,16 @@ function skyWish(text){
 }
 function userRelease(xc,text){
   const xr=isWide()?[COLS*0.38,COLS*0.96]:[COLS*0.1,COLS*0.9];
-  releaseLantern(clamp(xc,xr[0],xr[1]),skyWish(text));sky.released++;
+  const wt=skyWish(text);releaseLantern(clamp(xc,xr[0],xr[1]),wt);sky.sent.push(wt);sky.released++;
   if(sky.released===1)say('Look at it go. Send up as many as you like, {name}.');
-  if(sky.released===3){say('Every one of them is carrying something good your way. ✦');setCTA('[ next: our stars → ]',()=>goTo('stars'))}
+  if(sky.released===3){say('Every one of them is carrying something good your way. ✦');setCTA('[ watch them become stars → ]',()=>goTo('stars'))}
 }
 SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
   enter(){
     sky.l=[];sky.released=0;sky.n=0;sky.nextAmb=0;labelsEl.innerHTML='';
     const xr=isWide()?[COLS*0.4,COLS*0.97]:[COLS*0.08,COLS*0.92];
     for(let i=0;i<9;i++){const L=releaseLantern(rnd(xr[0],xr[1]),null,1,true);L.y=rnd(ROWS*0.12,ROWS*0.78)}
-    say('Write a wish, {name}, and send it up in a lantern. Or just tap the sky.');
+    say('Every wish needs somewhere to go, {name}. Write yours and send it up in a lantern, or just tap the sky.');
     setTools('<form id="wf"><input id="wishIn" maxlength="46" placeholder="write a wish…" autocomplete="off"><button class="btn sm" type="submit">[ release ✦ ]</button></form>',el=>{
       el.querySelector('#wf').onsubmit=e=>{e.preventDefault();const i=el.querySelector('#wishIn');
         userRelease(rnd(isWide()?COLS*0.5:COLS*0.3,isWide()?COLS*0.85:COLS*0.7),i.value);i.value=''}});
@@ -856,7 +1040,7 @@ SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
 };
 
 /* ======================================================================
-   SCENE 4 · THE STARS  — connect them and the sky writes a heart
+   CHAPTER V · THE STARS  — connect them and the sky writes a heart
    ====================================================================== */
 const sg={heart:[],decoys:[],R:30,lit:0,done:false,hint:false,edges:[]};
 function layoutStars(){
@@ -870,7 +1054,7 @@ function layoutStars(){
   for(let i=0;i<40&&sg.decoys.length<24;i++){
     const fx=wide?0.42+0.55*r():0.05+0.9*r(),fy=0.14+0.52*r(),px=fx*W,py=fy*H;
     if(Math.hypot(px-cx,(py-cy)*1.1)<size*0.62)continue;
-    sg.decoys.push({px,py,lit:!!prevLit[sg.decoys.length],t:0,ph:r()*TAU})}
+    sg.decoys.push({px,py,lit:!!prevLit[sg.decoys.length],t:0,ph:r()*TAU,wish:sky.sent[sg.decoys.length]||null})}
 }
 function line(a,b,prog,mat,lvl,fg){
   const x0=a.px/cw,y0=a.py/ch,x1=b.px/cw,y1=b.py/ch,dx=x1-x0,dy=y1-y0,n=Math.max(Math.abs(dx),Math.abs(dy))|0;if(!n)return;
@@ -880,6 +1064,7 @@ function line(a,b,prog,mat,lvl,fg){
 }
 function drawStar(s,time,big){
   const cx=(s.px/cw)|0,cy=(s.py/ch)|0,tw=0.5+0.5*Math.sin(time*2+s.ph);
+  if(!s.lit&&s.wish){put(cx,cy,6,6,15,gi('*'));for(let k=0;k<10;k++){const a=k/10*TAU+time*0.4;put(Math.round(cx+Math.cos(a)*3.6*1.8),Math.round(cy+Math.sin(a)*3.6),4,6,7+(tw*5|0),1)}}
   if(!s.lit){put(cx,cy,5,6,(9+tw*6)|0,gi('+'));put(cx-2,cy,4,6,6+(tw*4|0),gi('-'));put(cx+2,cy,4,6,6+(tw*4|0),gi('-'));put(cx,cy-1,4,6,6+(tw*4|0),gi('|'));put(cx,cy+1,4,6,6+(tw*4|0),gi('|'));
     if(!big){put(cx-3,cy,3,6,3,1);put(cx+3,cy,3,6,3,1)}return}
   const age=time-s.t,pop=Math.max(0,1-age*1.3);
@@ -893,16 +1078,21 @@ function lightHeart(s){
 }
 function finishStars(){
   sg.done=true;sparkle();fireworks();say('There it is: a heart the sky wrote just for you, {name}. ♥');
-  later(()=>setCTA('[ next: the tree → ]',()=>goTo('tree')),2600);
+  later(()=>setCTA('[ see what grows → ]',()=>goTo('tree')),2600);
+}
+function starWish(d){
+  const el=document.createElement('div');el.className='lw st';el.textContent='“'+d.wish+'”';el.style.transform='translate('+d.px+'px,'+(d.py+16)+'px) translate(-50%,0)';el.style.opacity=0;
+  labelsEl.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity=1}));
+  setTimeout(()=>{el.style.opacity=0},3600);setTimeout(()=>el.remove(),4800);
 }
 function probe(x,y){
   for(const s of sg.heart)if(!s.lit&&Math.hypot(s.px-x,s.py-y)<sg.R)lightHeart(s);
-  for(const d of sg.decoys)if(!d.lit&&Math.hypot(d.px-x,d.py-y)<sg.R*0.8){d.lit=true;d.t=(performance.now()-st.t0)/1000;chime(5+((Math.random()*4)|0),0.05)}
+  for(const d of sg.decoys)if(!d.lit&&Math.hypot(d.px-x,d.py-y)<sg.R*0.8){d.lit=true;d.t=(performance.now()-st.t0)/1000;chime(5+((Math.random()*4)|0),0.05);if(d.wish)starWish(d)}
 }
 SC.stars={rx:0.3,amb:0,rotate:false,hint:'drag across the stars',
   enter(){
     sg.lit=0;sg.done=false;sg.hint=false;sg.edges=[];sg.heart=[];sg.decoys=[];layoutStars();
-    say('Connect the stars, {name}. Drag your finger across them. The sky has something to tell you.');
+    say(sky.sent.length?'Your lanterns rose until they were stars, {name}. Drag across them, and see what they spell.':'Connect the stars, {name}. Drag your finger across them. The sky has something to tell you.');
     setTools('<button class="btn sm" id="hintBtn">[ show a hint ]</button>',el=>{el.querySelector('#hintBtn').onclick=()=>{sg.hint=!sg.hint;el.querySelector('#hintBtn').textContent=sg.hint?'[ hide hint ]':'[ show a hint ]'}});
   },
   render(time,dt){
@@ -924,18 +1114,19 @@ SC.stars={rx:0.3,amb:0,rotate:false,hint:'drag across the stars',
 };
 
 /* ======================================================================
-   SCENE 5 · THE TREE  — the last page. Shake it and the blossoms fall.
+   CHAPTER VI · THE TREE  — the last page. Shake it and the blossoms fall.
    ====================================================================== */
 function gust(){
   st.gust=1;chime(2,0.06);
   for(let i=0;i<120;i++)parts.push({x:rnd(-10,COLS*0.9),y:rnd(-6,ROWS*0.6),vx:rnd(6,18),vy:rnd(2,9),ph:rnd(0,TAU),life:99,max:99,g:Math.random()<0.5?TICK:TILDE,
     m:Math.random()<0.7?5:2,z:Math.random()<0.5?-40:40,grav:0,sway:1.5,amb:true,lvl:6+((Math.random()*9)|0)});
+  if(st.scene==='tree'&&st.treeDone)setCTA('[ ↺ read it from the beginning ]',restartStory);
 }
 SC.tree={rx:0.14,amb:70,hint:'drag to turn it<br>shake for blossoms',
   enter(){
-    st.grow=0;st.growOn=true;let k=0;
+    st.grow=0;st.growOn=true;st.treeDone=false;let k=0;
     const nxt=()=>{if(st.scene!=='tree')return;say(CONFIG.finale[k]);k++;
-      if(k<CONFIG.finale.length)later(nxt,7200);else later(()=>setCTA('[ shake the tree ✦ ]',gust),6000)};
+      if(k<CONFIG.finale.length)later(nxt,6600);else later(()=>{st.treeDone=true;setCTA('[ shake the tree ✦ ]',gust)},5200)};
     later(nxt,2400);
   },
   render(time){swayMul=1+st.gust*5;renderCloud(tree,time,st.grow,true);swayMul=1},
@@ -950,26 +1141,27 @@ $('#begin').addEventListener('click',()=>{
   if(st.started)return;st.started=true;
   enableMotion();                                     // iOS asks for motion permission here, on the tap
   $('#gate').classList.add('gone');
-  startMusic();
-  st.bloomOn=true;
-  setTimeout(()=>$('#head').classList.add('show'),900);
-  setTimeout(()=>{if(st.scene==='rose'){wi=0;typeWish(0)}},4800);
-  st.vy=1.4;
+  startMusic();st.vy=0.6;
+  showCard('gift');$('#foot').classList.add('hide');
+  setTimeout(()=>{$('#foot').classList.remove('hide');if(st.scene==='gift')giftIntro()},2300);
 });
 window.addEventListener('resize',()=>{resize();makeStars();if(st.scene==='stars')layoutStars()});
-resize();makeStars();buildRose(0);
-// preview hooks for screenshots:  ?scene=cake&out=2   ?scene=stars&lit=all   ?scene=tree
+resize();makeStars();buildRose(0);buildNav();SC.gift.enter();$('#br').innerHTML=SC.gift.hint;
+// preview hooks for screenshots:  ?scene=cake&out=2   ?scene=stars&lit=all   ?scene=gift&open=1   (#preview unlocks every chapter)
 const q=new URLSearchParams(location.search);
-if(q.get('scene')||q.get('bloom')){
-  st.bloom=+(q.get('bloom')||1);st.bloomOn=true;st.started=true;$('#gate').classList.add('gone');$('#head').classList.add('show');
-  const s=q.get('scene')||'rose';wi=+(q.get('wish')||0);
-  if(s==='rose')typeWish(wi);else{goTo(s,true);
+if(q.get('scene')){
+  st.started=true;$('#gate').classList.add('gone');
+  const s=q.get('scene');st.unlockAll=true;
+  if(s==='rose'){goTo('rose',true);st.timers.forEach(clearTimeout);st.timers=[];st.bloom=+(q.get('bloom')||1);wi=+(q.get('wish')||0);dotsEl.style.display='';$('#head').classList.add('show');typeWish(wi)}
+  else{goTo(s,true);$('#head').classList.add('show');
+    if(s==='gift'){$('#head').classList.remove('show');const pg=+(q.get('prog')||0);gift.prog=pg;if(q.get('open'))later(()=>{giftPop();gift.t=+q.get('open')},60)}
     if(s==='tree')st.grow=1.3;
     if(s==='cake'&&q.get('out'))later(()=>cake.candles.slice(0,+q.get('out')).forEach(c=>{c.lit=false;c.hp=0;c.ember=q.get('ember')?9:0;c.relit=true}),50);
     if(s==='cake'&&q.get('wind'))later(()=>{cake.swipe=+q.get('wind')},300);
     if(s==='stars'&&q.get('lit'))later(()=>{const n=q.get('lit')==='all'?99:+q.get('lit');sg.heart.slice(0,n).forEach(h=>{h.lit=true;h.t=-5});sg.lit=Math.min(n,sg.heart.length);
       if(n>=sg.heart.length)sg.done=true;sg.edges=sg.heart.map(()=>1)},50);
     if(s==='sky')later(()=>{userRelease(COLS*0.6,'may you laugh until it hurts');userRelease(COLS*0.78,'every dream you keep quiet, come true')},400)}
+  buildNav();
 }
 requestAnimationFrame(frame);
 })();
