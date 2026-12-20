@@ -1848,7 +1848,7 @@ async function cardSheet(){
   sv.onclick=async()=>{
     try{const blob=await new Promise(r=>cv2.toBlob(r,'image/png')),file=new File([blob],'for-'+CONFIG.name.toLowerCase()+'-19.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Happy birthday, '+CONFIG.name+' ♥'});return}
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();tip.textContent='saved. if you cannot find it, press and hold the picture.'
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();tip.textContent='if nothing was saved, press and hold the picture and choose save.'
     }catch(e){if(e&&e.name==='AbortError')return;tip.textContent='press and hold the picture to save it'}};
   row.appendChild(sv);row.appendChild(cl);root.appendChild(row);root.appendChild(tip);
 }
