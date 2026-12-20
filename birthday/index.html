@@ -720,6 +720,13 @@ function buildNav(){
     b.classList.toggle('locked',!un);b.classList.toggle('on',id===(st.trans?st.trans.to:st.scene));b.classList.toggle('done',un&&id!==st.scene);
     b.onclick=()=>goTo(id);nav.appendChild(b)});
 }
+// Preview shortcut for whoever is building this: tap the "~/for-tanishka" label five times (or press U)
+// and every chapter unlocks, so you can jump straight to the rose, the cake or the letter.
+{const tl=$('#tl');let taps=0,tt=0;
+  const unlock=()=>{if(st.unlockAll)return;st.unlockAll=true;buildNav();const sp=tl.querySelector('span');if(sp){sp.textContent='♥ all chapters unlocked';setTimeout(()=>{sp.textContent='♥ v19.0'},2600)}};
+  tl.style.pointerEvents='auto';tl.style.cursor='default';tl.style.userSelect='none';
+  tl.addEventListener('click',()=>{const n=performance.now();taps=n-tt<900?taps+1:1;tt=n;if(taps>=5){taps=0;unlock()}});
+  addEventListener('keydown',e=>{if((e.key==='u'||e.key==='U')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))unlock()})}
 function showCard(s){
   $('#ck').textContent='chapter '+CHAP[s][0];$('#ct').textContent=CHAP[s][1];$('#cs').textContent=CHAP[s][2]||'';
   setTimeout(()=>cardEl.classList.add('show'),650);setTimeout(()=>cardEl.classList.remove('show'),2150);
