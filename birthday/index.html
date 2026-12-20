@@ -749,7 +749,7 @@ function playLines(lines,onDone,gap){
     if(i>=lines.length){onDone();return}
     const L=lines[i++];say(L);const dur=L.length*32+400;
     later(()=>{if(st.scene===sc)setCTA('[ continue → ]',show)},dur);
-    tm=later(show,dur+(gap||3600))};
+    tm=later(show,dur+(typeof gap==='function'?gap(L):(gap||3600)))};   // gap may depend on the line, so long lines get longer to be read
   show();
 }
 nextBtn.addEventListener('click',()=>{if(ctaFn)ctaFn()});
@@ -1449,11 +1449,12 @@ function yay(){
   [1,2,5,6].forEach((m,i)=>later(()=>heartShell(rnd(W*0.45,W*0.85),rnd(H*0.25,H*0.5),rnd(1.0,1.6),m),i*500));
   later(()=>setCTA('[ ↺ read it from the beginning ]',restartStory),4200);
 }
+const letterGap=L=>Math.max(5000,L.length*62+2200);   // ~6–10 s to read each line once it has typed out; [ continue ] still skips ahead
 SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch her<br>and the petals move',
   enter(){
     if(!LT.cells)buildLetter();LT.t=0;LT.asked=false;LT.pulse=0;
     $('#head').classList.remove('show');loadVoice();
-    later(()=>playLines(CONFIG.letter,afterLetter,3600),2800);
+    later(()=>playLines(CONFIG.letter,afterLetter,letterGap),3600);
   },
   leave(){LT.asked=false;if(LT.voice){LT.voice.pause();duck(false)}},
   render(time,dt){
@@ -1507,7 +1508,7 @@ if(q.get('scene')){
   else{goTo(s,true);$('#head').classList.add('show');
     if(s==='gift'){$('#head').classList.remove('show');const pg=+(q.get('prog')||0);gift.prog=pg;if(q.get('open'))later(()=>{giftPop();gift.t=+q.get('open')},60)}
     if(s==='tree')st.grow=1.3;
-    if(s==='letter'){st.timers.forEach(clearTimeout);st.timers=[];LT.t=+(q.get('t')||14);if(q.get('stage')==='ask')askNow();else if(q.get('line')){playLines(CONFIG.letter.slice(+q.get('line')),afterLetter,3600)}}
+    if(s==='letter'){st.timers.forEach(clearTimeout);st.timers=[];LT.t=+(q.get('t')||14);if(q.get('stage')==='ask')askNow();else if(q.get('line')){playLines(CONFIG.letter.slice(+q.get('line')),afterLetter,letterGap)}}
     if(s==='cake'&&q.get('out'))later(()=>cake.candles.slice(0,+q.get('out')).forEach(c=>{c.lit=false;c.hp=0;c.ember=q.get('ember')?9:0;c.relit=true}),50);
     if(s==='cake'&&q.get('wind'))later(()=>{cake.swipe=+q.get('wind')},300);
     if(s==='stars'&&q.get('lit'))later(()=>{const n=q.get('lit')==='all'?99:+q.get('lit');sg.heart.slice(0,n).forEach(h=>{h.lit=true;h.t=-5});sg.lit=Math.min(n,sg.heart.length);
