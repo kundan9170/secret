@@ -319,14 +319,14 @@ function put(ix,iy,z,m,l,g){
   if(ix<0||iy<0||ix>=COLS||iy>=ROWS)return;
   const c=iy*COLS+ix;if(z>zb[c]){zb[c]=z;gl[c]=g;cl[c]=l;mt[c]=m}
 }
-function rimLight(){
+function rimLight(th){th=th||0.03;
   // where a nearer surface overlaps a farther one, light the edge — this is what makes the petals read as separate sheets
   for(let y=1;y<ROWS;y++){let c=y*COLS+1;
     for(let x=1;x<COLS;x++,c++){
       if(!gl[c]||mt[c]>=6||mt[c]===3||mt[c]===4)continue;const z=zb[c],u=zb[c-COLS],l=zb[c-1];
       if(u<-1e6||l<-1e6)continue;
       const d=Math.max(z-u,z-l);
-      if(d>0.03){cl[c]=Math.min(NL-1,cl[c]+(d>0.12?6:4));if(gl[c]<8)gl[c]+=2}
+      if(d>th){cl[c]=Math.min(NL-1,cl[c]+(d>th*4?6:4));if(gl[c]<8)gl[c]+=2}
     }}
 }
 function present(){
@@ -362,61 +362,98 @@ function makeCloud(n,withExtras){
 
 /* ======================================================================
    THE ROSE
+   Built from real petals: five whorls (3 · 5 · 6 · 7 · 8) of cupped petal sheets around a hip,
+   with five sepals underneath. bloom 0 -> 1 opens the outer whorl first; the heart stays a tight cup.
    ====================================================================== */
-const RU=46,RT=1500,TMAX=15*Math.PI;           // grid: along-petal x  by  spiral angle theta
-const rosePetals=makeCloud(RU*RT,false);
-{const r=rng(7);for(let j=0;j<RU;j++)for(let i=0;i<RT;i++){const o=j*RT+i,s=i/(RT-1);
-  rosePetals.mat[o]=s<0.28?2:s<0.6?1:0;rosePetals.seed[o]=r()}}
+const RW=[3,5,6,7,8],RKN=29,RPU=40,RPV=54,RPT=RPU*RPV,SEPN=5,SPU=22,SPV=9,SPT=SPU*SPV;
+const WR0=[0.11,0.13,0.15,0.17,0.19],WBU=[0.04,0.08,0.115,0.15,0.185],WHC=[1.08,1.0,0.92,0.82,0.70],
+      WLO=[0.26,0.34,0.42,0.50,0.58],WOM=[0.20,0.32,0.55,0.80,1.0],WDL=[0.44,0.33,0.22,0.11,0];
+const rosePetals=makeCloud(RKN*RPT+SEPN*SPT,false);
+const PT=[];
+{const r=rng(7);let k=0;
+  for(let w=0;w<5;w++)for(let j=0;j<RW[w];j++,k++){const n=RW[w];
+    PT.push({w,th:w*0.9+j*TAU/n+0.28*(r()-0.5),al:1.38*Math.PI/n*(0.92+0.16*r()),off:0.034*j+0.012*r(),len:0.94+0.12*r(),om:0.88+0.24*r(),ph:r()*TAU,alt:(j%2?0.78:0.97)});
+    for(let jj=0;jj<RPU;jj++){const u=jj/(RPU-1);
+      // deep at the base, rose through the middle, blush at the lip of the outer petals
+      const top=[0,0,1,2,2][w],m=u<0.32?Math.max(0,top-1):top;
+      for(let ii=0;ii<RPV;ii++){const o=k*RPT+jj*RPV+ii;rosePetals.mat[o]=m;rosePetals.seed[o]=r()}}}
+  for(let o=RKN*RPT;o<rosePetals.n;o++)rosePetals.mat[o]=3}
+const RHO=new Float32Array(RPU),RYY=new Float32Array(RPU),RWD=new Float32Array(RPU),RAO=new Float32Array(RPU);
+const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const budEnv=y=>{const uu=clamp(y/0.70,0,1);return(0.19+0.25*Math.sin(Math.PI*Math.pow(uu,0.75)))*(1-0.5*sstep(0.72,1,uu))};  // outer-whorl silhouette of the bud
 let lastRoseB=-1;
-// Parametric rose (spiral petal sheet): outer petals flare open, inner petals stay a tight cup.
 function buildRose(b){
-  lastRoseB=b;
-  sheetInto(rosePetals,0,RU,RT,(x,v,o)=>{
-    const s=(v+1)/2,th=s*TMAX;                         // s: 0 = outermost petal, 1 = heart of the rose
-    const phi0=(Math.PI/2)*Math.exp(-th/(8*Math.PI));
-    const f=ease(clamp(b*1.7-s*0.7,0,1));              // outer petals open first
-    const phi=lerp(0.10+0.30*(1-s),phi0,f);
-    const m=((3.6*th)%TAU)/Math.PI,q=1.25*(1-m)*(1-m)-0.25,r=1-0.5*q*q;
-    const y=1.95653*x*x*Math.pow(1.27689*x-1,2)*Math.sin(phi);
-    const R=r*(x*Math.sin(phi)+y*Math.cos(phi)),Z=r*(x*Math.cos(phi)-y*Math.sin(phi));
-    o[0]=R*Math.sin(th);o[1]=Z*1.28;o[2]=R*Math.cos(th);
-    o[3]=(0.10+0.90*Math.pow(x,0.9))*(0.22+0.78*Math.pow(m/2,1.25))*(0.7+0.3*(r-0.5)/0.47);
-  });
+  lastRoseB=b;const settle=ease(b);
+  for(let k=0;k<RKN;k++){const p=PT[k],w=p.w,wf=w/4;
+    const f=ease(clamp((b-WDL[w])/0.55,0,1)),o=clamp(f*WOM[w]*p.om,0,1);
+    const hc=WHC[w]*p.len*(1-0.20*settle*(1-0.3*wf));
+    for(let j=0;j<RPU;j++){const u=j/(RPU-1);
+      const rc=(WR0[w]+p.off+WBU[w]*Math.sin(Math.PI*Math.pow(u,0.75)))*(1-0.62*sstep(0.6,1,u)),yc=hc*Math.pow(u,0.92);
+      const ro=WR0[w]+p.off+WLO[w]*p.len*u*(0.22+0.78*u),yo=WLO[w]*p.len*(1.55*u-0.72*u*u);
+      RHO[j]=lerp(rc,ro,o);RYY[j]=lerp(yc,yo,o);
+      const sh=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*Math.pow(u,0.85)-1),2.4)));
+      RWD[j]=p.al*(0.26*(1-u)+0.74*sh)*(1-0.12*o);
+      RAO[j]=(0.34+0.66*Math.pow(u,0.9))*(0.86+0.14*wf)*(1-0.22*o*(1-wf)*(1-0.5*u));
+    }
+    sheetInto(rosePetals,k*RPT,RPU,RPV,(u,v,out)=>{
+      const j=(u*(RPU-1)+0.5)|0,dphi=v*RWD[j],phi=p.th+dphi+0.95*u*(1-o);
+      let rr=RHO[j];const pl=o*0.25;
+      if(pl>0.01)rr*=1+pl*Math.min(0.6,1/Math.cos(Math.min(1.2,Math.abs(dphi)))-1);
+      const u2=u*u,rip=0.022*Math.sin(v*5.5+p.ph)*u2*u2*(0.35+o),lip=0.05*o*u2*v*v;
+      out[0]=rr*Math.sin(phi);out[1]=RYY[j]+rip+lip;out[2]=rr*Math.cos(phi);
+      out[3]=Math.min(1,RAO[j]*(p.alt)*(1-0.46*sstep(0.4,1,v)+0.25*sstep(0.55,1,-v)));
+    });
+  }
+  // sepals: hug the bud, then fold back as it opens
+  const so=ease(clamp(b*2.4,0,1)),SB=RKN*RPT;
+  for(let s=0;s<SEPN;s++){const az=s*TAU/SEPN+0.4+(s%2?0.06:-0.06);
+    sheetInto(rosePetals,SB+s*SPT,SPU,SPV,(u,v,out)=>{
+      const yc=-0.02+0.54*u,rc=budEnv(yc)+0.03,ro=0.14+0.55*u,yo=-0.02+0.10*u-0.30*u*u;
+      const rho=lerp(rc,ro,so),y=lerp(yc,yo,so);
+      const wd=0.09*Math.sqrt(Math.sin(Math.PI*Math.pow(u,0.8)))*(1-0.35*u);
+      const ph=az+v*wd/Math.max(0.12,rho);
+      out[0]=(rho+0.05*wd*v*v*0)*Math.sin(ph);out[1]=y-0.03*v*v*wd*8;out[2]=rho*Math.cos(ph);out[3]=0.50+0.50*u;
+    });
+  }
 }
-// static parts: stem, thorns, leaves, sepals
+// static parts: hip, stem, thorns, leaves
 const roseBody=(()=>{
-  const SN=170,SR=9,TH=8,THN=10,THR=5,LV=3,LU=34,LVN=18,SP=5,SU=18,SVN=8;
-  const n=SN*SR+TH*THN*THR+LV*LU*LVN+SP*SU*SVN;
+  const HU=22,HV=28,SN=170,SR=9,TH=8,THN=10,THR=5,LV=2,LU=38,LVN=16;
+  const n=HU*HV+SN*SR+TH*THN*THR+LV*LU*LVN;
   const c=makeCloud(n,false);let o=0;const R=rng(21);
-  const stemC=s=>[0.16*Math.sin(s*2.2)*s,-0.04-1.75*s,0.10*Math.sin(s*3.1)*s];
-  for(let j=0;j<SN;j++){const s=j/(SN-1),p=stemC(s),q=stemC(Math.min(1,s+0.01));
-    const rad=0.046+0.018*(1-s)+0.03*Math.exp(-s*20);
+  const stemC=s=>[0.13*Math.sin(s*2.2)*s,-0.2-1.62*s,0.085*Math.sin(s*3.1)*s];
+  sheetInto(c,o,HU,HV,(u,v,out)=>{const a=(v+1)*Math.PI,r=0.04+0.115*Math.pow(Math.sin(Math.PI*0.5*Math.min(1,u*1.12)),0.8);
+    out[0]=r*Math.cos(a);out[1]=-0.30+0.33*u;out[2]=r*Math.sin(a);out[3]=0.55+0.45*u});
+  for(let i=0;i<HU*HV;i++)c.mat[o+i]=3;o+=HU*HV;
+  for(let j=0;j<SN;j++){const s=j/(SN-1),p=stemC(s);
+    const rad=0.032+0.010*(1-s)+0.018*Math.exp(-s*18);
     for(let i=0;i<SR;i++){const a=i/SR*TAU+s*3;
       c.pos[3*o]=p[0]+rad*Math.cos(a);c.pos[3*o+1]=p[1];c.pos[3*o+2]=p[2]+rad*Math.sin(a);
       c.nrm[3*o]=Math.cos(a);c.nrm[3*o+2]=Math.sin(a);c.mat[o]=3;c.ao[o]=0.7;o++}}
-  for(let t=0;t<TH;t++){const s=0.14+0.8*R(),p=stemC(s),a=R()*TAU,dx=Math.cos(a),dz=Math.sin(a);
-    for(let j=0;j<THN;j++){const q=j/(THN-1),rad=0.04*(1-q);
+  for(let t=0;t<TH;t++){const s=0.16+0.76*R(),p=stemC(s),a=R()*TAU,dx=Math.cos(a),dz=Math.sin(a);
+    for(let j=0;j<THN;j++){const q=j/(THN-1),rad=0.026*(1-q);
       for(let i=0;i<THR;i++){const b=i/THR*TAU;
-        c.pos[3*o]=p[0]+dx*(0.05+0.11*q)+rad*Math.cos(b)*dz;
-        c.pos[3*o+1]=p[1]-0.03*q+rad*Math.sin(b);
-        c.pos[3*o+2]=p[2]+dz*(0.05+0.11*q)-rad*Math.cos(b)*dx;
+        c.pos[3*o]=p[0]+dx*(0.035+0.085*q)+rad*Math.cos(b)*dz;
+        c.pos[3*o+1]=p[1]-0.025*q+rad*Math.sin(b);
+        c.pos[3*o+2]=p[2]+dz*(0.035+0.085*q)-rad*Math.cos(b)*dx;
         c.nrm[3*o]=dx;c.nrm[3*o+2]=dz;c.mat[o]=4;c.ao[o]=0.9;o++}}}
   const leaf=(off,nu,nv,s,az,len,wid,droop)=>{
     const p=stemC(s),dx=Math.cos(az),dz=Math.sin(az);
     sheetInto(c,off,nu,nv,(u,v,out)=>{
-      const w=wid*Math.pow(Math.sin(Math.PI*Math.pow(u,0.75)),0.9);
-      const cx=p[0]+dx*len*u,cz=p[2]+dz*len*u,cy=p[1]+len*(0.55*Math.sin(u*2.3)-droop*u*u);
-      out[0]=cx-dz*v*w;out[2]=cz+dx*v*w;out[1]=cy+0.5*Math.abs(v)*w*(0.8)-0.35*v*v*w;out[3]=0.5+0.5*u;
+      const ser=u>0.14?0.88+0.12*Math.abs(Math.sin(u*Math.PI*9)):1;
+      const w=wid*Math.pow(Math.sin(Math.PI*Math.pow(u,0.7)),0.85)*ser;
+      const cx=p[0]+dx*len*u,cz=p[2]+dz*len*u,cy=p[1]+len*(0.40*Math.sin(u*2.2)-droop*u*u);
+      out[0]=cx-dz*v*w;out[2]=cz+dx*v*w;out[1]=cy+0.40*Math.abs(v)*w-0.30*v*v*w;
+      out[3]=clamp(0.40+0.38*u+0.55*Math.exp(-v*v*34),0,1);
     });
     for(let i=0;i<nu*nv;i++)c.mat[off+i]=3;
   };
-  for(let l=0;l<LV;l++){leaf(o,LU,LVN,0.34+0.22*l,l*2.3+0.5,0.78-0.08*l,0.24,0.7);o+=LU*LVN}
-  for(let l=0;l<SP;l++){leaf(o,SU,SVN,0.0,l/SP*TAU+0.3,0.5,0.075,0.5);
-    // lift sepals to the flower base
-    for(let i=0;i<SU*SVN;i++){c.pos[3*(o+i)+1]+=0.0}o+=SU*SVN}
+  [[0.34,0.5,0.50,0.22,0.8],[0.56,3.6,0.44,0.19,0.75]].forEach(L=>{leaf(o,LU,LVN,L[0],L[1],L[2],L[3],L[4]);o+=LU*LVN});
   return c;
 })();
 
+
+function renderRose(time){LK=1.3;LB=0;LC=0.80;renderCloud(roseBody,time,9,false);renderCloud(rosePetals,time,9,false);LK=1;LB=0;LC=1}
 /* ======================================================================
    THE BLOSSOM TREE
    ====================================================================== */
@@ -487,6 +524,7 @@ function setModel(rx,ry,rz,sc,tx,ty,tz){
   const m=[c*e, -f*a+e*d*b, f*b+e*d*a,  c*f, e*a+f*d*b, -e*b+f*d*a,  -d, c*b, c*a];
   model={r:m,s:sc,tx,ty,tz};
 }
+let LK=1,LB=0,LC=1;
 function renderCloud(c,time,grow,twinkleMat){
   const {pos,nrm,ao,mat,seed,birth,sway,n}=c;
   const cyR=Math.cos(view.ry),syR=Math.sin(view.ry),cxR=Math.cos(view.rx),sxR=Math.sin(view.rx);
@@ -514,7 +552,7 @@ function renderCloud(c,time,grow,twinkleMat){
     const m=mat[i];
     if(m===5&&twinkleMat){lum=0.34+0.46*d+0.18*Math.sin(time*2.3+seed[i]*40)}else if(m===5)lum*=0.74;
     lum*=0.78+0.22*clamp((z2+1.6)/3.2,0,1);
-    if(m===4)lum=0.30+0.62*d;lum=clamp(lum*0.94,0,1);
+    if(m===4)lum=0.30+0.62*d;lum=clamp(m<3?lum*0.94*LK+LB:lum*0.94,0,m<3?LC:1);
     zb[cidx]=z2;gl[cidx]=1+Math.min(8,(Math.pow(lum,0.85)*9)|0);cl[cidx]=(lum*(NL-1)+0.5)|0;mt[cidx]=m;
   }
 }
@@ -992,7 +1030,7 @@ SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
     if(g.phase!=='idle'){
       const t=Math.max(0,g.t-0.35),k=ease(clamp(t/2.2,0,1));
       const bob=g.phase==='done'?0.04*Math.sin(time*1.6):0;
-      setModel(0,time*0.5,0,lerp(0.3,0.85,k),0,lerp(0.3,2.35,k)+bob,0);
+      setModel(0,time*0.5,0,lerp(0.3,1.12,k),0,lerp(0.3,2.45,k)+bob,0);
       if(lastRoseB!==0)buildRose(0);renderCloud(roseBody,time,9,false);renderCloud(rosePetals,time,9,false);
     }
     setModel();rimLight();
@@ -1015,15 +1053,16 @@ SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
 /* ======================================================================
    CHAPTER II · THE ROSE
    ====================================================================== */
-SC.rose={rx:0.62,amb:46,hint:'drag to turn it<br>tap for petals',
+SC.rose={rx:0.4,amb:46,hint:'drag to turn it<br>tap for petals',
   enter(){
     dotsEl.style.display='';st.bloom=0;st.bloomOn=true;wi=-1;lastRoseB=-1;
     setTimeout(()=>{if(st.scene==='rose')$('#head').classList.add('show')},900);
     later(()=>{wi=0;typeWish(0)},4800);
   },
-  render(time){
+  render(time,dt){
     const b=st.bloom*(1-0.07*st.pulse);if(Math.abs(b-lastRoseB)>0.0015)buildRose(b);
-    renderCloud(roseBody,time,9,false);renderCloud(rosePetals,time,9,false);rimLight();},
+    if(!st.dragging)view.rx+=(lerp(0.4,0.78,ease(b))-view.rx)*Math.min(1,dt*1.8);
+    renderRose(time);rimLight(0.085);},
   shake(){burst(W/2,H*0.4,120,[0,1,2,5],14,18,2.6);st.pulse=1}
 };
 
@@ -1385,7 +1424,7 @@ const q=new URLSearchParams(location.search);
 if(q.get('scene')){
   st.started=true;$('#gate').classList.add('gone');
   const s=q.get('scene');st.unlockAll=true;
-  if(s==='rose'){goTo('rose',true);st.timers.forEach(clearTimeout);st.timers=[];st.bloom=+(q.get('bloom')||1);wi=+(q.get('wish')||0);dotsEl.style.display='';$('#head').classList.add('show');typeWish(wi)}
+  if(s==='rose'){goTo('rose',true);st.timers.forEach(clearTimeout);st.timers=[];st.bloom=+(q.get('bloom')||1);if(q.get('hold'))st.bloomOn=false;wi=+(q.get('wish')||0);dotsEl.style.display='';$('#head').classList.add('show');typeWish(wi)}
   else{goTo(s,true);$('#head').classList.add('show');
     if(s==='gift'){$('#head').classList.remove('show');const pg=+(q.get('prog')||0);gift.prog=pg;if(q.get('open'))later(()=>{giftPop();gift.t=+q.get('open')},60)}
     if(s==='tree')st.grow=1.3;
