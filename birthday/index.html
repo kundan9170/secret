@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Happy Birthday, Tanishka ♥</title>
 <meta name="claude:search" content="An interactive romantic birthday greeting. A rotating 3D rose, or a blossom tree, drawn entirely out of ASCII characters, with a typed-out sequence of birthday wishes, falling petals, fireworks and soft background music. Drag to turn the flower, tap for petals, switch between rose and tree. Resembles the trendy ASCII 3D rose code-art animations.">
 <meta name="theme-color" content="#0d0308">
@@ -15,7 +15,9 @@
     --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,'DejaVu Sans Mono',monospace;
   }
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%;background:#0d0308;color:var(--ink);overflow:hidden;font-family:var(--serif)}
+  html,body{height:100%;background:#0d0308;color:var(--ink);overflow:hidden;font-family:var(--serif);overscroll-behavior:none;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
+  button{touch-action:manipulation}
   body{
     background:
       radial-gradient(48% 62% at var(--gx,50%) 48%, rgba(190,30,80,.34) 0%, rgba(120,15,55,.16) 38%, rgba(13,3,8,0) 72%),
@@ -33,7 +35,7 @@
     background:radial-gradient(120% 100% at 50% 50%, transparent 55%, rgba(5,0,3,.75) 100%)}
 
   /* ---------- headline ---------- */
-  #head{position:fixed;top:max(2.6vh,18px);left:0;right:0;text-align:center;z-index:3;pointer-events:none;
+  #head{position:fixed;top:max(2.6vh,18px,calc(env(safe-area-inset-top) + 10px));left:0;right:0;text-align:center;z-index:3;pointer-events:none;
         opacity:0;transform:translateY(-8px);transition:opacity 1.6s ease, transform 1.6s ease}
   #head.show{opacity:1;transform:none}
   .kicker{display:block;font-family:var(--mono);font-size:clamp(10px,1.5vh,13px);letter-spacing:.55em;text-transform:uppercase;
@@ -61,6 +63,7 @@
        transition:all .25s;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   .btn:hover{background:rgba(255,92,138,.22);border-color:#ff8fb0;box-shadow:0 0 24px rgba(255,80,130,.35)}
   .btn:active{transform:scale(.97)}
+  .btn{text-wrap:balance}
   #next{opacity:0;transition:opacity 1s}
   #next.show{opacity:1}
   #next:not(.show){pointer-events:none}
@@ -77,7 +80,9 @@
   #scenes button.on b{color:var(--rose);opacity:1}
   #scenes button.locked{opacity:.25;pointer-events:none}
   #scenes button.done{color:rgba(255,194,212,.9)}
-  .lw.st{transition:opacity 1s ease;white-space:normal;width:max-content;max-width:min(280px,72vw);text-align:center;line-height:1.25}
+  .lw.st,.lw.wr{white-space:normal;width:max-content;text-align:center;line-height:1.22}
+  .lw.st{transition:opacity 1s ease;max-width:min(280px,72vw)}
+  .lw.wr{max-width:min(230px,44vw)}
   @media (max-width:1060px){#scenes button span{display:none}#scenes button.on span{display:inline}}
   #labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
   .lw{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-weight:500;font-size:clamp(14px,2.2vh,19px);color:#ffe3a3;
@@ -87,7 +92,7 @@
   #tools .st{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:rgba(255,194,212,.75)}
   .btn.sm{padding:8px 16px;font-size:12px}
   #wf{display:flex;gap:8px;flex-wrap:wrap;justify-content:inherit}
-  #wf input{font:italic 500 16px var(--serif);color:var(--ink);background:rgba(255,92,138,.08);border:1px solid rgba(255,140,175,.4);
+  #wf input{-webkit-user-select:text;user-select:text;font:italic 500 16px var(--serif);color:var(--ink);background:rgba(255,92,138,.08);border:1px solid rgba(255,140,175,.4);
             border-radius:999px;padding:9px 16px;min-width:230px;outline:none}
   #wf input:focus{border-color:#ff8fb0;box-shadow:0 0 18px rgba(255,80,130,.3)}
   #wf input::placeholder{color:rgba(255,194,212,.5)}
@@ -111,21 +116,62 @@
   @media (max-width:720px){
     .br{display:none}
     #br{display:none} #tl{display:none}
-    #bl{left:12px;top:max(1.4vh,10px);bottom:auto} #music .track{display:none} #music{padding:7px 12px}
-    #foot{bottom:58px}
-    #scenes{position:fixed;left:0;right:0;top:auto;bottom:max(1.2vh,10px);justify-content:center;gap:2px}
-    #scenes button{padding:6px 9px;letter-spacing:.06em}
+    #bl{left:max(12px,env(safe-area-inset-left));top:max(1.4vh,10px,calc(env(safe-area-inset-top) + 6px));bottom:auto}
+    #music .track{display:none} #music{padding:9px 13px}
+    /* the picture lives in the top ~56% of the screen, the words and buttons in the rest */
+    .name{font-size:clamp(38px,7.6vh,62px)}
+    .kicker{font-size:10px;letter-spacing:.42em;padding-left:.42em;pointer-events:auto}
+    #foot{bottom:calc(58px + env(safe-area-inset-bottom) + var(--kb,0px));padding:0 18px;gap:12px}
+    #wish{font-size:clamp(18px,5.1vw,24px);line-height:1.34;min-height:2.7em}
+    .btn{padding:12px 22px}
+    .btn.sm{padding:10px 16px;min-height:40px;font-size:12.5px}
+    #tools{justify-content:center;width:100%;max-width:420px}
+    #wf{flex-wrap:nowrap;width:100%}
+    #wf input{flex:1 1 0;width:0;min-width:0;padding:11px 16px}
+    #wf .btn{flex:0 0 auto;white-space:nowrap}
+    #scenes{position:fixed;left:0;right:0;top:auto;bottom:calc(max(1.2vh,10px) + env(safe-area-inset-bottom));justify-content:center;gap:2px}
+    #scenes button{padding:7px 9px;letter-spacing:.06em;white-space:nowrap;position:relative}
+    #scenes button::after{content:"";position:absolute;inset:-8px -3px}
     #scenes button b{margin-right:4px}
+    #card .ct{font-size:clamp(34px,min(8vh,13vw),84px)}
+    body.kb #wish,body.kb #dots{display:none}
+    .gate-in{padding-bottom:max(9vh,calc(env(safe-area-inset-bottom) + 48px));padding-left:20px;padding-right:20px}
+  }
+  @media (min-width:721px) and (max-width:1060px) and (orientation:portrait){   /* tablets */
+    #scenes{position:fixed;left:0;right:0;top:auto;bottom:max(1.2vh,10px);justify-content:center;gap:2px}
+    #scenes button{white-space:nowrap}
+    #foot{bottom:68px}
+    #bl{top:max(1.4vh,10px);bottom:auto}
+  }
+  @media (max-width:380px){
+    #scenes button{padding:7px 7px;letter-spacing:.02em}
+    #scenes button b{margin-right:3px}
+    .btn{padding:12px 18px;letter-spacing:.08em}
   }
 
   /* ---------- wide screens: words on the left, the flower on the right ---------- */
-  @media (min-width:900px) and (min-aspect-ratio:5/4){
+  @media (min-width:640px) and (min-aspect-ratio:5/4){
     :root{--gx:69%}
     #head{left:6vw;right:auto;text-align:left;top:15vh}
     .kicker{padding-left:0}
     .name{font-size:clamp(60px,13vh,126px)}
     #foot{left:6vw;right:auto;width:40vw;max-width:540px;align-items:flex-start;bottom:13vh;padding:0}
     #wish{text-align:left;font-size:clamp(22px,3.7vh,33px);min-height:5.2em}
+  }
+  @media (min-width:640px) and (min-aspect-ratio:5/4) and (max-height:520px){
+    #head{top:max(14vh,52px)}
+    .kicker{pointer-events:auto}
+    #tl,#br{display:none}
+    #bl{left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));bottom:auto}
+    #music .track{display:none} #music{padding:8px 13px}
+    .name{font-size:clamp(34px,12vh,52px)}
+    #foot{width:46vw;bottom:calc(54px + env(safe-area-inset-bottom));left:max(5vw,env(safe-area-inset-left));gap:10px}
+    #wish{font-size:clamp(15px,4.6vh,19px);min-height:0;line-height:1.3}
+    .btn{padding:9px 18px}
+    .btn.sm{padding:8px 14px;min-height:34px}
+    #scenes{position:fixed;left:max(5vw,env(safe-area-inset-left));right:auto;top:auto;bottom:max(8px,env(safe-area-inset-bottom));justify-content:flex-start;gap:2px}
+    #scenes button{white-space:nowrap}
+    #card .ct{font-size:clamp(30px,13vh,56px)}
   }
 
   /* ---------- gate ---------- */
@@ -199,14 +245,14 @@ const CONFIG = {
     cta: '[ let it bloom → ]'
   },
   wishes: [                                  // chapter II · what I noticed first
-    'It started with two words. You posted that your mom said you would never find a tall guy, and I wrote: “Date me.”',
-    'I noticed your laugh first. I have been chasing it ever since.',
-    'You love roses, so I made you one that never wilts. Cold coffee sold separately.',
+    'It started with two words. “Date me.”',
+    'Then I heard your voice, and I have been happily listening ever since.',
+    'You love roses, so I made you one that never wilts.',
     'Your mind runs a hundred tabs at once, and somehow you always keep one open for me.',
-    'Every version of me that I actually like, you are somewhere in the reason.'
+    'The best parts of me are there because of you.'
   ],
   cake: {
-    intro: 'Nineteen candles, {name}. I asked for a California burrito cake and was told no. Make a wish, then put them out.',
+    intro: 'Nineteen candles, {name}. Make a wish, then put them out.',
     trick: '…a trick candle. It refuses to go out. Like my feelings for you, but with wax.',
     done: 'Wish made. I will not ask what it was. I will just spend this year trying to be part of it. ✦',
     cta: '[ a wish this big needs the sky → ]'
@@ -245,7 +291,7 @@ const CONFIG = {
     'A tree adds one ring for every year. You have nineteen now, and every one of them is holding up the next.',
     'I promise to be on your side, even when I am wrong. Especially when I am wrong.',
     'I promise to remember the small things: cold coffee, California burritos, whichever pastel is the favourite this week.',
-    'I promise to stay tall enough for the top shelf, and humble enough to tie your shoelaces. (Mom, I am doing my best.)',
+    'I promise to stay tall enough for the top shelf, and humble enough to tie your shoelaces.',
     'And I promise to choose you on the boring days too. Those are the ones I like best.'
   ],
   promiseCta: '[ one last thing → ]',
@@ -614,26 +660,26 @@ function drawBackdrop(time,scene){
 /* ----------------------------------------------------------- app state */
 const st={scene:'gift',started:false,bloom:0,bloomOn:false,pulse:0,grow:0,growOn:false,gust:0,dragging:false,vy:0.0,timers:[],t0:performance.now(),last:performance.now()};
 const SC={};                                   // scenes live further down
-const isWide=()=>W>=900&&W/H>=1.25;
+const isWide=()=>W>=640&&W/H>=1.25;
 const later=(fn,ms)=>{const id=setTimeout(fn,ms);st.timers.push(id);return id};
 function layout(){
   const wide=isWide(),portrait=H>W*1.05,s=st.scene;
-  view.cx=wide?W*0.67:W/2;view.cy=H*(wide?0.5:portrait?0.48:0.5);
+  view.cx=wide?W*(H<520?0.74:0.67):W/2;view.cy=H*(wide?0.5:portrait?0.48:0.5);
   if(s==='gift'){
     const k=gift.phase==='idle'?0:ease(clamp(gift.t/2.6,0,1));
-    const S0=wide?Math.min(H*0.52/1.9,W*0.42/2.2):Math.min(H*(portrait?0.3:0.5)/1.9,W*0.74/2.2);
+    const S0=wide?Math.min(H*0.52/1.9,W*0.42/2.2):Math.min(H*(portrait?0.27:0.5)/1.9,W*0.72/2.2);
     view.S=lerp(S0,S0*0.62,k);view.cwy=lerp(0.8,1.65,k);
-    if(!wide)view.cy=H*(portrait?0.46:0.5);
+    if(!wide)view.cy=H*(portrait?0.36:0.5);
   }else if(s==='rose'){
     if(wide){view.S=Math.min(H*0.86/3.1,W*0.56/2.3);view.cwy=0.1}
-    else{view.S=Math.min(H*(portrait?0.48:0.62)/3.1,W*0.88/2.3);view.cwy=0;view.cy=H*(portrait?0.48:0.53)}
+    else{view.S=Math.min(H*(portrait?0.42:0.62)/3.1,W*0.8/2.3);view.cwy=0;view.cy=H*(portrait?0.37:0.53)}
   }else if(s==='cake'){
     view.cwy=0.92;
-    view.S=wide?Math.min(H*0.66/2.3,W*0.5/3.0):Math.min(H*(portrait?0.38:0.56)/2.3,W*0.9/3.0);
-    if(!wide)view.cy=H*(portrait?0.36:0.48);
+    view.S=wide?Math.min(H*0.66/2.3,W*0.5/3.0):Math.min(H*(portrait?0.33:0.56)/2.3,W*0.78/3.0);
+    if(!wide)view.cy=H*(portrait?0.39:0.48);
   }else if(s==='tree'){
     if(wide){view.S=Math.min(H*0.8/5.0,W*0.56/4.4);view.cwy=0.82}
-    else{view.S=Math.min(H*(portrait?0.44:0.57)/5.0,W*0.95/4.4);view.cwy=0.75;view.cy=H*(portrait?0.47:0.48)}
+    else{view.S=Math.min(H*(portrait?0.40:0.57)/5.0,W*0.92/4.4);view.cwy=0.75;view.cy=H*(portrait?0.43:0.48)}
   }
 }
 // projects a world point to screen cells the same way renderCloud does
@@ -722,11 +768,20 @@ function buildNav(){
 }
 // Preview shortcut for whoever is building this: tap the "~/for-tanishka" label five times (or press U)
 // and every chapter unlocks, so you can jump straight to the rose, the cake or the letter.
-{const tl=$('#tl');let taps=0,tt=0;
-  const unlock=()=>{if(st.unlockAll)return;st.unlockAll=true;buildNav();const sp=tl.querySelector('span');if(sp){sp.textContent='♥ all chapters unlocked';setTimeout(()=>{sp.textContent='♥ v19.0'},2600)}};
+{const tl=$('#tl'),kk=document.querySelector('.kicker');let taps=0,tt=0;
+  const unlock=()=>{if(st.unlockAll)return;st.unlockAll=true;buildNav();
+    const sp=tl.querySelector('span');if(sp){sp.textContent='♥ all chapters unlocked';setTimeout(()=>{sp.textContent='♥ v19.0'},2600)}
+    const k0=kk.textContent;kk.textContent='♥ all chapters unlocked';setTimeout(()=>{kk.textContent=k0},2600)};
+  const tap=()=>{const n=performance.now();taps=n-tt<900?taps+1:1;tt=n;if(taps>=5){taps=0;unlock()}};
   tl.style.pointerEvents='auto';tl.style.cursor='default';tl.style.userSelect='none';
-  tl.addEventListener('click',()=>{const n=performance.now();taps=n-tt<900?taps+1:1;tt=n;if(taps>=5){taps=0;unlock()}});
+  tl.addEventListener('click',tap);kk.addEventListener('click',tap);
   addEventListener('keydown',e=>{if((e.key==='u'||e.key==='U')&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName||''))unlock()})}
+// on-screen keyboard: lift the words above it, and tuck the long intro away while someone is typing a wish
+{const root=document.documentElement,vv=window.visualViewport,fit=()=>{const kb=vv?Math.max(0,innerHeight-vv.height-vv.offsetTop):0;root.style.setProperty('--kb',(kb>90?Math.round(kb):0)+'px')};
+  if(vv){vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit)}
+  document.addEventListener('focusin',e=>{if(e.target&&e.target.tagName==='INPUT')document.body.classList.add('kb')});
+  document.addEventListener('focusout',e=>{if(e.target&&e.target.tagName==='INPUT'){document.body.classList.remove('kb');setTimeout(()=>{fit();scrollTo(0,0)},80)}});
+  cv.addEventListener('pointerdown',()=>{const a=document.activeElement;if(a&&a.tagName==='INPUT')a.blur()})}
 function showCard(s){
   $('#ck').textContent='chapter '+CHAP[s][0];$('#ct').textContent=CHAP[s][1];$('#cs').textContent=CHAP[s][2]||'';
   setTimeout(()=>cardEl.classList.add('show'),650);setTimeout(()=>cardEl.classList.remove('show'),2150);
@@ -1117,7 +1172,7 @@ function snuff(c,bx,by,quiet){
 }
 function cakeDone(){
   cake.done=true;sparkle();fireworks();st.pulse=1;
-  say(CONFIG.cake.done);
+  say(CONFIG.cake.done);setTools('');
   later(()=>setCTA(CONFIG.cake.cta,()=>goTo('sky')),2600);
 }
 function drawFlame(bx,by,z,k,time,c){
@@ -1175,9 +1230,10 @@ const SPR=(()=>{const mk=rows=>{const out=[];rows.forEach((r,y)=>[...r].forEach(
    M:mk(["  .^^.  "," /####\\ ","|@@@@@@|"," \\####/ ","  '--'  "]),
    S:mk([" .. ","(@@)"," '' "])}})();
 const sky={l:[],released:0,n:0,wind:0,nextAmb:0,sent:[]};
+const skyFloor=()=>isWide()?ROWS*0.9:Math.min(ROWS*0.72,H*(H<700?0.52:0.57)/ch);   // where lanterns appear: above the words on a phone
 function releaseLantern(xc,wish,d0,quiet){
-  const L={x:xc,y:ROWS*(isWide()?0.9:0.72),vy:-rnd(2.2,3.2),ph:rnd(0,TAU),s:d0||1,d:d0||1,fade:1,el:null,wish:null};
-  if(wish){const el=document.createElement('div');el.className='lw';el.textContent=wish;labelsEl.appendChild(el);L.el=el}
+  const L={x:xc,y:skyFloor(),vy:-rnd(2.2,3.2),ph:rnd(0,TAU),s:d0||1,d:d0||1,fade:1,el:null,wish:null};
+  if(wish){const el=document.createElement('div');el.className='lw wr';el.textContent=wish;el.style.opacity=0;labelsEl.appendChild(el);L.el=el}
   sky.l.push(L);if(!quiet)chime(sky.n++);return L;
 }
 function skyWish(text){
@@ -1185,9 +1241,19 @@ function skyWish(text){
   const t=(text||'').trim()||CONFIG.hopes[sky.released%CONFIG.hopes.length];
   return t;
 }
+function freeX(x,lo,hi){   // a new wish label should not land on top of one that is still near the launch point
+  const near=sky.l.filter(L=>L.el&&Math.abs(L.y-skyFloor())<ROWS*0.16);if(!near.length)return x;
+  const gap=(Math.min(230,W*0.44)+14)/cw;let best=x,bs=-1;
+  for(let i=0;i<9;i++){const c=i?clamp(x+(i%2?1:-1)*Math.ceil(i/2)*gap*0.55,lo,hi):x,sc=Math.min(...near.map(L=>Math.abs(L.x-c)));
+    if(sc>=gap)return c;if(sc>bs){bs=sc;best=c}}
+  return best;
+}
 function userRelease(xc,text){
   const xr=isWide()?[COLS*0.38,COLS*0.96]:[COLS*0.1,COLS*0.9];
-  const wt=skyWish(text);releaseLantern(clamp(xc,xr[0],xr[1]),wt);sky.sent.push(wt);sky.released++;
+  const wt=skyWish(text),near=sky.l.filter(L=>L.el&&Math.abs(L.y-skyFloor())<ROWS*0.16);
+  const NL_=releaseLantern(freeX(clamp(xc,xr[0],xr[1]),xr[0],xr[1]),wt);
+  if(near.length){const q=near.reduce((a,b)=>b.y>a.y?b:a);NL_.vy=q.vy;NL_.y=Math.max(NL_.y,q.y+ROWS*0.075)}   // follow the last one up, so the two wishes never sit on top of each other
+  sky.sent.push(wt);sky.released++;
   if(sky.released===1)say(CONFIG.sky.first);
   if(sky.released===3){say(CONFIG.sky.three);setCTA(CONFIG.sky.cta,()=>goTo('stars'))}
 }
@@ -1195,7 +1261,7 @@ SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
   enter(){
     sky.l=[];sky.released=0;sky.n=0;sky.nextAmb=0;labelsEl.innerHTML='';
     const xr=isWide()?[COLS*0.4,COLS*0.97]:[COLS*0.08,COLS*0.92];
-    for(let i=0;i<9;i++){const L=releaseLantern(rnd(xr[0],xr[1]),null,1,true);L.y=rnd(ROWS*0.12,ROWS*0.78)}
+    for(let i=0;i<9;i++){const L=releaseLantern(rnd(xr[0],xr[1]),null,1,true);L.y=rnd(ROWS*0.12,skyFloor())}
     say(CONFIG.sky.intro);
     setTools('<form id="wf"><input id="wishIn" maxlength="46" placeholder="write a wish…" autocomplete="off"><button class="btn sm" type="submit">[ release ✦ ]</button></form>',el=>{
       el.querySelector('#wf').onsubmit=e=>{e.preventDefault();const i=el.querySelector('#wishIn');
@@ -1203,12 +1269,14 @@ SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
   },
   leave(){labelsEl.innerHTML='';sky.l=[]},
   render(time,dt){
+    const flo=skyFloor();
     sky.nextAmb-=dt;if(sky.nextAmb<=0){sky.nextAmb=rnd(2.2,4);
       const xr=isWide()?[COLS*0.4,COLS*0.97]:[COLS*0.08,COLS*0.92];const L=releaseLantern(rnd(xr[0],xr[1]),null,0.7,true);L.vy=-rnd(1.4,2.2)}
     for(let i=sky.l.length-1;i>=0;i--){const L=sky.l[i];
-      L.d=clamp(L.s*(0.4+0.6*L.y/(ROWS*0.9)),0.2,1);L.fade=clamp(L.y/(ROWS*0.1),0,1);
+      L.d=clamp(L.s*(0.4+0.6*L.y/(ROWS*0.9)),0.2,1);L.fade=clamp(L.y/(ROWS*0.1),0,1)*clamp((flo-L.y)/(ROWS*0.05)+0.35,0,1);
       L.y+=L.vy*dt*(0.45+0.55*L.d);L.x+=(Math.sin(time*0.6+L.ph)*1.3+sky.wind)*dt;
       if(L.y<-4){if(L.el)L.el.remove();sky.l.splice(i,1);continue}
+      if(L.y>flo+1)continue;   // still waiting below the words
       const d=L.d,spr=d>0.86?SPR.XL:d>0.68?SPR.L:d>0.46?SPR.M:d>0.3?SPR.S:null;
       const fl=0.88+0.12*Math.sin(time*7+L.ph)+0.05*Math.sin(time*13+L.ph*2),br=clamp(0.35+0.65*d,0,1)*L.fade;
       if(!spr){put(L.x|0,L.y|0,20,6,clamp((10*br*fl)|0,1,15),6);continue}
@@ -1219,7 +1287,8 @@ SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
         const ix=Math.round(L.x)+xx,iy=Math.round(L.y)+yy;if(ix<0||iy<0||ix>=COLS||iy>=ROWS||gl[iy*COLS+ix])continue;
         put(ix,iy,19,6,2+Math.round((1-dd)*3*br),1)}
       for(const q of spr.c)put(x0+q.x,y0+q.y,20+d,6,clamp(Math.round(q.w*15*br*fl),1,15),q.g);
-      if(L.el){L.el.style.transform='translate('+(L.x*cw)+'px,'+((L.y+spr.h/2+1)*ch)+'px) translate(-50%,0)';L.el.style.opacity=clamp((L.y/ROWS-0.12)/0.35,0,1)*0.95}
+      if(L.el){if(!L.lw)L.lw=L.el.offsetWidth||120;const hw=L.lw/2+10,lx=clamp(L.x*cw,Math.min(hw,W/2),Math.max(W-hw,W/2));
+        L.el.style.transform='translate('+lx+'px,'+((L.y+spr.h/2+1)*ch)+'px) translate(-50%,0)';L.el.style.opacity=clamp((L.y/ROWS-0.12)/0.35,0,1)*clamp((flo-L.y)/(ROWS*0.06),0,1)*0.95}
     }
   },
   tap(x,y){userRelease(x/cw,'')},
@@ -1240,7 +1309,7 @@ function layoutStars(){
   sg.R=clamp(sc*3.6,24,38);
   const prevLit=sg.decoys.map(d=>d.lit),r=rng(31);sg.decoys=[];
   for(let i=0;i<40&&sg.decoys.length<24;i++){
-    const fx=wide?0.42+0.55*r():0.05+0.9*r(),fy=0.14+0.52*r(),px=fx*W,py=fy*H;
+    const fx=wide?0.42+0.55*r():0.07+0.86*r(),fy=(portrait&&!wide)?0.13+0.43*r():0.14+0.52*r(),px=fx*W,py=fy*H;
     if(Math.hypot(px-cx,(py-cy)*1.1)<size*0.62)continue;
     const ix=sg.decoys.length,M=CONFIG.memories.length;
     sg.decoys.push({px,py,lit:!!prevLit[ix],t:0,ph:r()*TAU,mem:ix<M,wish:(ix<M?CONFIG.memories[ix]:sky.sent[ix-M])||null})}
@@ -1266,15 +1335,18 @@ function lightHeart(s){
   if(sg.heart.every(h=>h.lit)&&!sg.done)later(finishStars,900);
 }
 function finishStars(){
-  sg.done=true;sparkle();fireworks();say(CONFIG.stars.done);
+  sg.done=true;sparkle();fireworks();say(CONFIG.stars.done);setTools('');
   later(()=>setCTA(CONFIG.stars.cta,()=>goTo('tree')),2600);
 }
 const wq=[];let wBusy=false;
 function starWish(d){wq.push(d);if(!wBusy)nextWish()}          // one memory at a time, so they never pile up
 function nextWish(){const d=wq.shift();if(!d||st.scene!=='stars'){wq.length=0;wBusy=false;return}wBusy=true;showWish(d);setTimeout(nextWish,2300)}
 function showWish(d){
-  const el=document.createElement('div');el.className='lw st';el.textContent=d.mem?d.wish:'“'+d.wish+'”';const half=Math.min(140,W*0.36),lx=clamp(d.px,half,W-half);el.style.transform='translate('+lx+'px,'+(d.py+16)+'px) translate(-50%,0)';el.style.opacity=0;
-  labelsEl.appendChild(el);requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity=1}));
+  const el=document.createElement('div');el.className='lw st';el.textContent=d.mem?d.wish:'“'+d.wish+'”';el.style.opacity=0;labelsEl.appendChild(el);
+  {const ew=el.offsetWidth||200,lx=clamp(d.px,Math.min(ew/2+10,W/2),Math.max(W-ew/2-10,W/2)),fr=$('#foot').getBoundingClientRect(),h=el.offsetHeight||40,lim=(fr.height?fr.top:H*0.6)-6,
+      clash=fr.height&&lx+ew/2>fr.left&&lx-ew/2<fr.right;   // above the star if it would run into the words
+    const ty=clash&&d.py+16+h>lim?Math.max(70,d.py-14-h):d.py+16;el.style.transform='translate('+lx+'px,'+ty+'px) translate(-50%,0)'}
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{el.style.opacity=1}));
   setTimeout(()=>{el.style.opacity=0},3300);setTimeout(()=>el.remove(),4500);
 }
 function probe(x,y){
@@ -1422,7 +1494,7 @@ $('#begin').addEventListener('click',()=>{
   showCard('gift');$('#foot').classList.add('hide');
   setTimeout(()=>{$('#foot').classList.remove('hide');if(st.scene==='gift')giftIntro()},2300);
 });
-window.addEventListener('resize',()=>{resize();makeStars();if(st.scene==='stars')layoutStars()});
+window.addEventListener('resize',()=>{if(document.body.classList.contains('kb')&&innerWidth===W)return;resize();makeStars();if(st.scene==='stars')layoutStars()});
 loadTracksOnce();loadVoice();
 if(location.search.includes('dbg'))window.__dbg=()=>({ac,mix,bus,sfxBus,musicOn});
 resize();makeStars();buildRose(0);buildNav();SC.gift.enter();$('#br').innerHTML=SC.gift.hint;
