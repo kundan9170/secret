@@ -329,8 +329,8 @@ const CONFIG = {
     cta: '[ see what grows → ]'
   },
   memories: [                                // chapter V · the golden stars hold these
-    '“Date me.” Two words, and here we are',
-    'the day we went to pick my hamster',
+    'one comment, one reply, nine months of us',
+    'the day we went to pick Coco',
     'aarti at Dagdusheth, side by side',
     'the trampoline park, where you fell more than you jumped',
     'dinner with VR: another world, same favourite person',
@@ -342,36 +342,36 @@ const CONFIG = {
   promises: [                                // chapter VI · the tree
     'A tree adds one ring for every year. You have nineteen now, and every one of them is holding up the next.',
     'I promise to be on your side, even when I am wrong. Especially when I am wrong.',
-    'I promise to remember the small things: cold coffee, California burritos, whichever pastel is the favourite this week.',
+    'I promise to remember the small things: cold coffee, California burritos, and every soft pastel thing you fall in love with.',
     'I promise to stay tall enough for the top shelf, and humble enough to tie your shoelaces.',
     'And I promise to choose you on the boring days too. Those are the ones I like best.'
   ],
   promiseCta: '[ one last thing → ]',
   letter: [                                  // chapter VII · the portrait and the letter
     'This is what I see when I close my eyes.',
-    '{nick}, about nine months ago I typed two words under a stranger’s post. They are the best two words I have ever written.',
+    '{nick}, about nine months ago I left a comment under a stranger’s post. It is the best thing I have ever done.',
     'I cannot write songs. I can write code. So I wrote you this, one line at a time, and every line is you.',
     'Thank you for the trampoline falls, the dropped ramen, the pani puri evenings, and every ordinary day you made feel planned.',
     'You are nineteen now. One year left of the teenage dream, and I want a seat in every day of it. And in every year after.',
     'Happy birthday, my {pet}. Endless, never repeating, and the only number I will keep counting.'
   ],
   voiceLine: 'One more thing. I recorded this for you.',
-  ask: 'I once wrote two words: “Date me.” So here are a few more, {nick}. Will you let me love you through twenty?',
+  ask: 'It all began with two words. So here are a few more, {nick}: will you let me love you through twenty?',
   yes: ['yes ♥', 'obviously yes'], no: 'no',
   yay: 'Good. I was hoping you would say that. Happy birthday, my love. ♥',
   ps: {                                      // chapter VIII · p.s.
     laces: 'P.S. Your laces are undone again. Pull the two ends together, and I will pretend you did it all by yourself.',
     tied: 'Perfect. Next time I will still be the one kneeling down to do it. It is my favourite part of every walk.',
-    hub: 'The rest of what would not fit in one letter. Say hi to the hamster, and open a letter whenever you need one.',
-    hubShort: 'Say hi to the hamster, and open a letter whenever you need one.',   // used on small phones
-    squeaks: ['squeak. (translation: happy birthday.)', 'squeak squeak. (translation: you are the favourite human.)', 'squeak. (translation: more sunflower seeds, please.)', 'squeak! (translation: go and open a letter.)'],
+    hub: 'The rest of what would not fit in one letter. Say hi to Coco, and open a letter whenever you need one.',
+    hubShort: 'Say hi to Coco, and open a letter whenever you need one.',   // used on small phones
+    squeaks: ['Coco: squeak. (translation: happy birthday.)', 'Coco: squeak squeak. (translation: you are my favourite human.)', 'Coco: squeak. (translation: more sunflower seeds, please.)', 'Coco: squeak! (translation: go and open a letter.)'],
     pi: ['3.14159265358979… It never ends, and it never repeats.', 'I wanted a name for you that did the same.', 'Nine months in, and I am still only on the first few digits of you.']
   },
   openWhen: [                                // chapter VIII · letters for later (blank line = new paragraph)
     {t: 'you miss me', b: 'Close your eyes for a second. I am probably thinking about you right now, usually at a very inconvenient moment.\n\nMissing someone is just love with nowhere to go yet. So send it to me. I promise it arrives.\n\nAnd the next time I see you, you are allowed to be dramatic about it, and I am allowed to hug you for longer than is reasonable.'},
     {t: 'you cannot sleep', b: 'It is late, and your brain has decided to review everything you have ever said. You can stop now. You were fine. You are always fine.\n\nPut the phone down and think about an evening walk instead: ice cream in one hand, pani puri in the other, and nowhere we have to be.\n\nCount that instead of sheep. I will be falling asleep too, under the same sky. Goodnight, {pet}.'},
     {t: 'your head is too loud', b: 'A hundred tabs open again? That is okay. Your mind is fast, and it is one of my favourite things about you.\n\nClose the tabs that are not for today. Pick one small thing, just one, and begin. I am proud of you before you finish it, not after.\n\nAnd if nothing moves at all, come and sit beside me. We will do nothing together. I am very good at it.'},
-    {t: 'you feel like you are not enough', b: 'This letter is going to disagree with you, and it has evidence.\n\nYou are the reason I typed “Date me” under a stranger’s post, and I do not do that for just anyone. You are kind when nobody is watching. You laugh even when you are lying on the floor of a trampoline park.\n\nYou are not too much and you are not too little. You are exactly enough, and then some.'},
+    {t: 'you feel like you are not enough', b: 'This letter is going to disagree with you, and it has evidence.\n\nYou are the reason I started talking to a stranger online, and I do not do that for just anyone. You are kind when nobody is watching. You laugh even when you are lying on the floor of a trampoline park.\n\nYou are not too much and you are not too little. You are exactly enough, and then some.'},
     {t: 'you are angry with me', b: 'Okay. I probably deserved that.\n\nTake all the time you need. Be as angry as you want, and I will be here, being sorry very quietly in the corner.\n\nWhen you are ready, here is the deal: you say everything, I listen first and defend myself never. Then ramen. I will cook, and nobody will slip.'},
     {t: 'you need a smile', b: 'Remember the trampoline park? You fell more than you jumped, and you laughed every single time, even from the floor.\n\nThat is you. You go down, you laugh, you get back up.\n\nDo that now. Then send me something ridiculous, and I will reply with something worse.'},
     {t: 'you turn twenty', lock: 'Not yet. Ask me again on your twentieth birthday.'}
@@ -395,7 +395,14 @@ const STOPS=[
   ['#0d0504','#2e1610','#5a3322','#8c5a3c','#c49066','#f0d0a8'],   // 4 bark
   ['#2a0a18','#7a1f45','#d44a82','#ff8db8','#ffd0e2','#ffffff'],   // 5 blossom
   ['#1c1204','#5a3d0a','#b8841c','#ffcf5c','#fff0b0','#ffffff'],   // 6 gold
-  ['#050405','#1c1a1f','#3a363f','#5e5866','#8a8494','#c0bac8']    // 7 smoke
+  ['#050405','#1c1a1f','#3a363f','#5e5866','#8a8494','#c0bac8'],   // 7 smoke
+  // the pastels she loves: lavender, mint, peach, sky, butter, cream
+  ['#1a1226','#4a3a6e','#8f7cc4','#c3b0f0','#e0d4ff','#ffffff'],   // 8 lavender
+  ['#0a1a16','#2c5a4c','#6fb7a0','#a8e6cf','#d4f7e8','#ffffff'],   // 9 mint
+  ['#241410','#6e3a2a','#d98a6a','#ffb89a','#ffd9c4','#fff4ec'],   // 10 peach
+  ['#0c1624','#2a4d7a','#6fa3da','#a8d4ff','#d4eaff','#ffffff'],   // 11 sky
+  ['#221c0a','#6e5a1e','#d4b24a','#ffe08a','#fff2c4','#fffdf0'],   // 12 butter
+  ['#1c1612','#5a4a3c','#c4a890','#f0dcc8','#fff0e2','#ffffff']    // 13 cream
 ];
 const NM=STOPS.length;
 const h2r=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
@@ -404,7 +411,7 @@ const PAL=STOPS.map(st=>{const c=st.map(h2r),o=[];for(let i=0;i<NL;i++){const f=
 
 /* -------------------------------------------------- canvas + glyph atlas */
 const cv=$('#c'), ctx=cv.getContext('2d');
-const GLYPHS=" .:-=+*#%@♥~'o\"`,;/\\|()_^<>vV0123456789", G=GLYPHS.length;
+const GLYPHS=" .:-=+*#%@♥~'o\"`,;/\\|()_^<>vV0123456789█▓", G=GLYPHS.length;
 const gi=c=>GLYPHS.indexOf(c);   // 0..9 = brightness ramp, rest = particles
 const H_=10, TILDE=11, TICK=12;
 let W,H,DPR,fs,cw,ch,COLS,ROWS,atlas,gw,gh,tpr,zb,gl,cl,mt,noise;
@@ -431,9 +438,10 @@ function buildAtlas(){
     a.fillText(GLYPHS[g],(idx%tpr)*gw+gw/2,((idx/tpr)|0)*gh+gh/2+gh*0.04);
   }
 }
+let DIS=1;      // below 1, only that share of the cells are drawn (used to dissolve things)
 function put(ix,iy,z,m,l,g){
   if(ix<0||iy<0||ix>=COLS||iy>=ROWS)return;
-  const c=iy*COLS+ix;if(z>zb[c]){zb[c]=z;gl[c]=g;cl[c]=l;mt[c]=m}
+  const c=iy*COLS+ix;if(DIS<1&&noise[c]>DIS)return;if(z>zb[c]){zb[c]=z;gl[c]=g;cl[c]=l;mt[c]=m}
 }
 function rimLight(th){th=th||0.03;
   // where a nearer surface overlaps a farther one, light the edge — this is what makes the petals read as separate sheets
@@ -1581,22 +1589,16 @@ const polyZ=(pts,z,m,l,fg)=>{for(let i=0;i<pts.length-1;i++)lineZ(pts[i][0],pts[
 /* ---------------------------------------------------------------- the laces */
 const LCE={ropes:[],drag:-1,done:false,bowAt:0,g:null,ptr:{x:0,y:0},t0:0,touched:false};
 const RN=9;
-function lacesGeom(){
-  const wide=isWide(),portrait=H>W*1.05,cx=wide?view.cx:W/2;
-  const gap=clamp(Math.min(W*(wide?0.08:0.17),H*0.085),34,70),sp=clamp(H*(wide?0.08:0.06),24,46),y0=H*(wide?0.38:portrait?0.25:0.31);
-  const L=clamp(Math.min(W*(wide?0.17:0.36),H*0.22),80,190);
-  return {cx,gap,sp,n:5,y0,L,Tx:cx,Ty:y0-clamp(H*0.035,18,34)};
-}
 function lacesInit(){
   const g=lacesGeom();LCE.g=g;LCE.done=false;LCE.drag=-1;LCE.touched=false;LCE.t0=0;
-  LCE.ropes=[-1,1].map(s=>{const ax=g.cx+s*g.gap,ay=g.y0,nodes=[];
+  LCE.ropes=[-1,1].map(s=>{const ax=g.ax+s*g.gap,ay=g.ay,nodes=[];
     for(let i=0;i<RN;i++){const f=i/(RN-1),x=ax+s*f*g.L*0.5,y=ay+f*g.L*0.85;nodes.push({x,y,px:x,py:y})}
     return {s,ax,ay,nodes,pin:false,seg:g.L/(RN-1)}});
 }
 function lacesStep(dt){
   const g=LCE.g;
   LCE.ropes.forEach((r,ri)=>{
-    r.ax=g.cx+r.s*g.gap;r.ay=g.y0;r.seg=g.L/(RN-1);
+    r.ax=g.ax+r.s*g.gap;r.ay=g.ay;r.seg=g.L/(RN-1);
     const N=r.nodes,held=LCE.drag===ri,last=N[RN-1],fixedEnd=held||r.pin;
     for(let i=1;i<RN;i++){const n=N[i],vx=(n.x-n.px)*0.97,vy=(n.y-n.py)*0.97;n.px=n.x;n.py=n.y;n.x+=vx+r.s*450*dt*dt;n.y+=vy+1400*dt*dt}
     N[0].x=N[0].px=r.ax;N[0].y=N[0].py=r.ay;
@@ -1608,30 +1610,76 @@ function lacesStep(dt){
       a.x+=dx*diff*ma/tot;a.y+=dy*diff*ma/tot;b.x-=dx*diff*mb/tot;b.y-=dy*diff*mb/tot}
   });
 }
-function sdRound(px,py,cx,cy,hw,hh,r){const qx=Math.abs(px-cx)-hw+r,qy=Math.abs(py-cy)-hh+r;return Math.hypot(Math.max(qx,0),Math.max(qy,0))+Math.min(Math.max(qx,qy),0)-r}
+/* ---- a pastel sneaker, seen from the side (design units: the sole is 100 wide, the shoe about 56 tall, y goes up, toe points right) ---- */
+const sq=P=>P.map(([x,y])=>[x,y>10?10+(y-10)*0.8:y]);
+const SHOE_SOLE=[[1,5],[2.5,1.8],[6,0],[86,0],[95,1.6],[99.5,5.5],[100,10],[2,10],[1,8]];
+const SHOE_UPPER=sq([[3,10],[1.5,18],[2,28],[4.5,38],[8,44.5],[12.5,47],[18,46.5],[23,42.5],[27,40.5],[31,41.5],[36,44.5],[67,27.5],[75,28.3],[83,27.2],[90,24],[96,19],[99.3,14],[100,10]]);
+const SHOE_TONGUE=sq([[27,40.5],[29,48],[33,52.5],[39,53.5],[43,50.5],[46,45.8],[56,39.5],[66,33.2],[72,30.6],[72,20],[36,40],[30,38]]);
+const SHOE_INSIDE=sq([[12.5,47],[16,50.5],[22,52],[27,50.5],[29,48],[27,40.5],[23,42.5],[18,46.5]]);
+const SHOE_CAP=sq([[68,32],[70,22],[72.5,9],[101,9],[101,32]]);
+const SHOE_HEEL=sq([[0,9],[0,48],[13,48],[14,41],[11.5,30],[10.5,18],[11,9]]);
+const SHOE_STRIPE=sq([[18,14],[30,15],[44,19.5],[57,25.8],[53,27.8],[41,23.2],[28,19.6],[16,18.5]]);
+const stayP=t=>[36+31*t,10+(44.5-17*t-10)*0.8];
+const SHOE_EYE=[0,1,2,3,4].map(k=>{const p=stayP(0.1+0.2*k);return [p[0]-0.4,p[1]-2.8]});
+function sdSeg(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,t=clamp(((px-ax)*dx+(py-ay)*dy)/(dx*dx+dy*dy||1),0,1);return Math.hypot(px-ax-dx*t,py-ay-dy*t)}
+function inPoly(P,x,y){let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const a=P[i],b=P[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function sdPoly(P,x,y){let d=1e9;for(let i=0,j=P.length-1;i<P.length;j=i++)d=Math.min(d,sdSeg(x,y,P[j][0],P[j][1],P[i][0],P[i][1]));return inPoly(P,x,y)?-d:d}
+function inkEdge(nx,ny){                 // outward normal in screen pixels -> the glyph that runs along the edge
+  const tx=-ny,ty=nx,a=Math.abs(Math.atan2(ty,tx));
+  if(a<0.5||a>Math.PI-0.5)return gi('-');
+  if(Math.abs(a-Math.PI/2)<0.5)return gi('|');
+  return tx*ty>0?gi('\\'):gi('/');
+}
+const SHOE={key:'',cells:[],L:null};
+function shoeLayout(){
+  const wide=isWide(),portrait=H>W*1.05,cx=wide?view.cx:W/2;
+  const Ls=clamp(wide?Math.min(W*0.38,H*0.74/0.6):Math.min(W*0.9,H*0.56/0.6),190,560);
+  const s=Ls/100;return {cx,s,Ls,ox:cx-50*s,oy:H*(wide?0.7:portrait?0.6:0.72)};
+}
+function shoeBuild(L){
+  const {s,ox,oy}=L,cells=[],band=ch*0.5/s,sc=(x,y)=>[ox+x*s,oy-y*s];
+  const edge=(P,x,y)=>{const e=1.2;return inkEdge(sdPoly(P,x+e,y)-sdPoly(P,x-e,y),-(sdPoly(P,x,y+e)-sdPoly(P,x,y-e)))};
+  const x0=Math.floor((ox-4)/cw),x1=Math.ceil((ox+104*s)/cw),y0=Math.floor((oy-58*s)/ch),y1=Math.ceil((oy+3)/ch);
+  const add=(ix,iy,z,m,l,g)=>cells.push(ix,iy,z,m,l,g);
+  const fillG=(ix,iy,l)=>gi('█');
+  for(let iy=y0;iy<=y1;iy++)for(let ix=x0;ix<=x1;ix++){
+    const x=((ix+0.5)*cw-ox)/s,y=(oy-(iy+0.5)*ch)/s;let d;
+    if((d=sdPoly(SHOE_SOLE,x,y))<=0){
+      if(d>-band)add(ix,iy,-28,13,13,edge(SHOE_SOLE,x,y));
+      else if(y<2.8)add(ix,iy,-28,13,7,gi(':'));
+      else if(y>5.6&&y<7.6)add(ix,iy,-28,11,12,gi('='));
+      else add(ix,iy,-28,13,10,fillG(ix,iy));
+      continue}
+    if((d=sdPoly(SHOE_UPPER,x,y))<=0){
+      let m=8,l=8;
+      if(inPoly(SHOE_CAP,x,y)){m=9;l=8}else if(inPoly(SHOE_HEEL,x,y)){m=10;l=8}else if(inPoly(SHOE_STRIPE,x,y)){m=5;l=10}
+      l=clamp(l+Math.round((y-25)/20),5,12);
+      if(d>-band)add(ix,iy,-29,m,l+3,edge(SHOE_UPPER,x,y));else add(ix,iy,-29,m,l,fillG(ix,iy));
+      continue}
+    if((d=sdPoly(SHOE_TONGUE,x,y))<=0){
+      if(d>-band)add(ix,iy,-33,11,13,edge(SHOE_TONGUE,x,y));else add(ix,iy,-33,11,9,gi('█'));
+      continue}
+    if((d=sdPoly(SHOE_INSIDE,x,y))<=0){add(ix,iy,-35,8,d>-band?9:4,d>-band?gi('-'):gi(':'));continue}
+  }
+  SHOE.cells=cells;SHOE.L=L;SHOE.key=[W,H,cw,ch,L.cx].join('|');
+  // the strands that make the criss-cross, and the eyelets
+  SHOE.strands=[];SHOE.eyes=[];
+  SHOE_EYE.forEach((e,k)=>{const a=sc(e[0],e[1]);SHOE.eyes.push(a);
+    SHOE.strands.push([a,sc(e[0]+5.2,e[1]+6)],[a,sc(e[0]-4.6,e[1]+5.3)])});
+  SHOE.top=sc(39.0,10+33.4*0.8);SHOE.T=sc(41,10+48.5*0.8);
+}
+function lacesGeom(){
+  const L=shoeLayout(),key=[W,H,cw,ch,L.cx].join('|');
+  if(SHOE.key!==key)shoeBuild(L);
+  return {cx:L.cx,ax:SHOE.top[0],ay:SHOE.top[1],gap:Math.max(2,L.s*0.7),L:0.36*L.Ls,Tx:SHOE.T[0],Ty:SHOE.T[1],s:L.s}
+}
 function drawShoe(time){
-  const g=LCE.g,top=g.y0-g.sp*0.95,bot=g.y0+g.sp*(g.n-1)+g.sp*0.95,cyy=(top+bot)/2,hw=g.gap+g.sp*1.05,hh=(bot-top)/2,rad=Math.min(hw,hh)*0.7;
-  const ix0=Math.floor((g.cx-hw-8)/cw),ix1=Math.ceil((g.cx+hw+8)/cw),iy0=Math.floor((top-8)/ch),iy1=Math.ceil((bot+8)/ch);
-  for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++){
-    const px=(ix+0.5)*cw,py=(iy+0.5)*ch,d=sdRound(px,py,g.cx,cyy,hw,hh,rad);if(d>0)continue;
-    if(d>-Math.max(cw,ch)*0.95){                                   // the edge of the shoe
-      const gx=sdRound(px+cw,py,g.cx,cyy,hw,hh,rad)-sdRound(px-cw,py,g.cx,cyy,hw,hh,rad),gy=sdRound(px,py+ch,g.cx,cyy,hw,hh,rad)-sdRound(px,py-ch,g.cx,cyy,hw,hh,rad);
-      const ag=Math.abs(gx)*0.5/cw*ch>=Math.abs(gy)*0.5?gi('|'):gi('-');
-      put(ix,iy,-30,2,13,ag);
-    }else{const dx=Math.abs(px-g.cx);
-      if(Math.abs(dx-g.gap)<cw*0.9)put(ix,iy,-31,5,9,gi('|'));                       // stitching along the eyelets
-      else if(dx<g.gap)put(ix,iy,-32,5,4+(((ix+iy)&1)?1:0),((ix+iy*2)%3)?gi('='):gi('-'));   // the tongue
-      else put(ix,iy,-32,2,5+(((ix+iy)&1)?1:0),((ix+iy*2)%3)?gi('.'):gi(':'))}   // pastel canvas
-  }
-  for(let t=0;t<g.n;t++){const y=g.y0+t*g.sp;
-    for(const s of [-1,1]){const x=g.cx+s*g.gap;put(Math.round(x/cw),Math.round(y/ch),-14,6,13,gi('o'));put(Math.round((x+s*cw*1.6)/cw),Math.round(y/ch),-16,5,6,gi(':'))}
-  }
+  const c=SHOE.cells;
+  for(let i=0;i<c.length;i+=6)put(c[i],c[i+1],c[i+2],c[i+3],c[i+4],c[i+5]);
+  for(const [a,b] of SHOE.strands){lineZ(a[0],a[1],b[0],b[1],-20,12,13,gi('█'));lineZ(a[0]+cw,a[1],b[0]+cw,b[1],-20,12,13,gi('█'))}
+  for(const e of SHOE.eyes)put(Math.round(e[0]/cw),Math.round(e[1]/ch),-18,13,15,gi('o'));
 }
-function drawLaceCross(){
-  const g=LCE.g,Y=t=>g.y0+t*g.sp,X=(s)=>g.cx+s*g.gap;
-  lineZ(X(-1),Y(g.n-1),X(1),Y(g.n-1),-20,5,10);                  // the bottom bar
-  for(let t=g.n-1;t>0;t--){lineZ(X(-1),Y(t),X(1),Y(t-1),-20,5,10);lineZ(X(1),Y(t),X(-1),Y(t-1),-21,5,9)}
-}
+
 function bowPts(k,time){          // a figure-eight on its side, plus two tails
   const g=LCE.g,A=g.L*0.64*k,B=g.L*0.34*k,sw=Math.sin(time*1.6)*0.04*(k>=1?1:0),loops=[];
   for(const sc of [1,0.8,0.6]){const pts=[];
@@ -1646,95 +1694,75 @@ function bowPts(k,time){          // a figure-eight on its side, plus two tails
 }
 function lacesTie(time){
   LCE.done=true;LCE.bowAt=time;chime(4,0.1);sparkle();
-  const g=LCE.g;burst(g.Tx,g.Ty,48,[5,2,6],5,14,1.8);heartShell(g.Tx,g.Ty,1.0,5);
+  const g=LCE.g;burst(g.Tx,g.Ty,48,[5,8,9,11,12],5,14,1.8);heartShell(g.Tx,g.Ty,1.0,5);
   say(CONFIG.ps.tied);later(()=>setCTA('[ continue → ]',psHub),3200);
 }
 function lacesPin(ri){const r=LCE.ropes[ri];if(!r||r.pin)return;r.pin=true;chime(2+ri*2,0.08);burst(LCE.g.Tx+r.s*10,LCE.g.Ty,14,[5,6],4,8,1.0)}
 function lacesRender(time,dt){
   LCE.g=lacesGeom();if(!LCE.ropes.length)lacesInit();LCE.t0+=dt;
-  const g=LCE.g;lacesStep(dt);drawShoe(time);drawLaceCross();
+  const g=LCE.g;lacesStep(dt);drawShoe(time);
   if(!LCE.done&&LCE.ropes.every(r=>r.pin))lacesTie(time);
   const k=LCE.done?clamp((time-LCE.bowAt)/1.5,0,1):0,over=k<1?ease(k)*(1+0.18*Math.sin(k*Math.PI)):1;
   if(k<0.35)LCE.ropes.forEach((r,ri)=>{                              // the loose ends
-    const pts=r.nodes.map(n=>[n.x,n.y]);polyZ(pts,-10,5,15);polyZ(pts.map(q=>[q[0]+cw*0.8,q[1]+ch*0.6]),-11,5,13);const e=r.nodes[RN-1];
-    put(Math.round(e.x/cw),Math.round(e.y/ch),-9,6,15,gi('o'));
-    if(!r.pin&&LCE.drag!==ri){const pu=0.5+0.5*Math.sin(time*5+ri*1.7);for(let a=0;a<8;a++){const aa=a/8*TAU+time*0.8;put(Math.round((e.x+Math.cos(aa)*16)/cw),Math.round((e.y+Math.sin(aa)*16)/ch),-8,6,3+((pu*7)|0),gi('.'))}}
+    const pts=r.nodes.map(n=>[n.x,n.y]);const SOL=gi('█');polyZ(pts,-10,12,13,SOL);polyZ(pts.map(q=>[q[0]+cw,q[1]]),-10,12,12,SOL);const e=r.nodes[RN-1];
+    put(Math.round(e.x/cw),Math.round(e.y/ch),-9,13,15,gi('o'));
+    if(!r.pin&&LCE.drag!==ri){const pu=0.5+0.5*Math.sin(time*5+ri*1.7);for(let a=0;a<8;a++){const aa=a/8*TAU+time*0.8;put(Math.round((e.x+Math.cos(aa)*20)/cw),Math.round((e.y+Math.sin(aa)*20)/ch),-8,5,6+((pu*8)|0),gi('+'))}}
   });
   if(!LCE.done){                                                    // where to bring them
     const pu=0.5+0.5*Math.sin(time*3);for(let a=0;a<18;a++){const aa=a/18*TAU;put(Math.round((g.Tx+Math.cos(aa)*(22+3*pu))/cw),Math.round((g.Ty+Math.sin(aa)*(22+3*pu)*0.9)/ch),-8,6,4+((pu*6)|0),gi('+'))}
   }
   if(k>0){const B=bowPts(over,time);
-    B.tails.forEach(p=>polyZ(p,2,5,12));
-    B.loops.forEach((p,i)=>polyZ(p,4+i,5,i===0?15:i===1?12:9));
-    for(let y=-2;y<=2;y++)for(let x=-4;x<=4;x++)if(Math.hypot(x/2,y)<=1.9)put(Math.round(g.Tx/cw)+x,Math.round(g.Ty/ch)+y,8,6,14,gi('@'));
+    const SOL=gi('█');B.tails.forEach(p=>{polyZ(p,2,12,13,SOL);polyZ(p.map(q=>[q[0]+cw,q[1]]),2,12,12,SOL)});
+    B.loops.forEach((p,i)=>{if(i===0){polyZ(p,4,12,13,SOL);polyZ(p.map(q=>[q[0]+cw,q[1]]),4,12,12,SOL)}else polyZ(p,4+i,12,i===1?11:8)});
+    for(let y=-2;y<=2;y++)for(let x=-4;x<=4;x++)if(Math.hypot(x/2,y)<=1.9)put(Math.round(g.Tx/cw)+x,Math.round(g.Ty/ch)+y,8,5,14,gi('@'));
   }
 }
 
 /* ---------------------------------------------------------------- the hamster */
-const HAM={built:false,body:null,leg:null,wheel:null,stand:null};
-function cloudBuilder(){
-  const acc={P:[],N:[],M:[],A:[]};
-  const add=(nu,nv,f,mf)=>{const t=makeCloud(nu*nv,false);sheetInto(t,0,nu,nv,f);
-    for(let k=0;k<nu*nv;k++){const j=(k/nv)|0,i=k%nv,u=j/(nu-1),v=-1+2*i/(nv-1);
-      acc.P.push(t.pos[3*k],t.pos[3*k+1],t.pos[3*k+2]);acc.N.push(t.nrm[3*k],t.nrm[3*k+1],t.nrm[3*k+2]);acc.A.push(t.ao[k]);acc.M.push(mf(u,v))}};
-  const ball=(cx,cy,cz,rx,ry,rz,m,n,ao)=>add(n,n*2,(u,v,o)=>{const th=u*Math.PI,ph=(v+1)*Math.PI;
-    o[0]=cx+rx*Math.sin(th)*Math.cos(ph);o[1]=cy+ry*Math.cos(th);o[2]=cz+rz*Math.sin(th)*Math.sin(ph);o[3]=ao==null?1:ao},()=>m);
-  const tube=(p,q,r,m,n)=>{const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],L=Math.hypot(dx,dy,dz)||1,d=[dx/L,dy/L,dz/L];
-    let e1=[d[1],-d[0],0],l1=Math.hypot(e1[0],e1[1],e1[2]);if(l1<1e-3){e1=[1,0,0];l1=1}e1=e1.map(x=>x/l1);
-    const e2=[d[1]*e1[2]-d[2]*e1[1],d[2]*e1[0]-d[0]*e1[2],d[0]*e1[1]-d[1]*e1[0]];
-    add(n,6,(u,v,o)=>{const b=(v+1)*Math.PI,c=Math.cos(b)*r,s=Math.sin(b)*r;
-      o[0]=p[0]+dx*u+e1[0]*c+e2[0]*s;o[1]=p[1]+dy*u+e1[1]*c+e2[1]*s;o[2]=p[2]+dz*u+e1[2]*c+e2[2]*s;o[3]=1},()=>m)};
-  const done=extras=>{const n=acc.A.length,c=makeCloud(n,!!extras);c.pos.set(acc.P);c.nrm.set(acc.N);c.ao.set(acc.A);c.mat.set(acc.M);
-    if(extras){const R=rng(3);for(let i=0;i<n;i++)c.birth[i]=R()}return c};
-  return {add,ball,tube,done};
-}
-function buildHam(){
-  if(HAM.built)return;HAM.built=true;
-  const GOLD=6,PINK=5,BARK=4,SMOKE=7,BLUSH=2,B=cloudBuilder();
-  B.ball(-0.02,0.58,0,0.66,0.50,0.50,BARK,38,0.95);               // back: warm tan
-  B.ball(0.10,0.40,0,0.52,0.34,0.45,PINK,24,0.9);                 // pale belly
-  B.ball(0.66,0.80,0,0.41,0.39,0.41,GOLD,32,1);                   // head
-  for(const z of [-1,1]){
-    B.ball(0.84,0.66,z*0.26,0.22,0.19,0.18,PINK,18,1);            // pale cheeks
-    B.ball(0.93,0.93,z*0.2,0.075,0.085,0.06,0,9,0.7);             // eyes
-    B.ball(0.965,0.96,z*0.22,0.028,0.028,0.024,5,5,1);            // shine
-    B.ball(0.46,1.15,z*0.23,0.13,0.16,0.055,BARK,12,1);           // ears
-    B.ball(0.48,1.15,z*0.25,0.08,0.11,0.035,BLUSH,8,1);
-    for(let k=-1;k<=1;k++)B.tube([1.04,0.74+0.035*k,z*0.09],[1.42,0.74+0.13*k,z*0.44],0.007,SMOKE,10);   // whiskers
-  }
-  B.ball(1.02,0.74,0,0.12,0.10,0.11,PINK,10,1);                   // snout
-  B.ball(1.13,0.78,0,0.055,0.045,0.055,BLUSH,8,1);                // nose
-  B.ball(-0.70,0.52,0,0.07,0.06,0.06,BLUSH,6,1);                  // tail
-  HAM.body=B.done(true);
-  const L=cloudBuilder();L.ball(0,0.11,0,0.12,0.11,0.10,PINK,10,1);HAM.leg=L.done(true);
-  const Wc=cloudBuilder(),R=1.5;
-  Wc.add(300,6,(u,v,o)=>{const a=u*TAU,b=(v+1)*Math.PI,r=R+0.06*Math.cos(b);o[0]=r*Math.cos(a);o[1]=r*Math.sin(a);o[2]=-0.46+0.06*Math.sin(b);o[3]=0.95},()=>2);   // back rim
-  Wc.add(300,5,(u,v,o)=>{const a=u*TAU,b=(v+1)*Math.PI,r=R+0.03*Math.cos(b);o[0]=r*Math.cos(a);o[1]=r*Math.sin(a);o[2]=0.46+0.03*Math.sin(b);o[3]=0.8},()=>2);    // front rim
-  for(let k=0;k<14;k++){const a=k/14*TAU;Wc.tube([R*Math.cos(a),R*Math.sin(a),-0.46],[R*Math.cos(a),R*Math.sin(a),0.46],0.018,5,10)}
-  HAM.wheel=Wc.done(true);
-  const S=cloudBuilder(),f=-1.95;
-  S.tube([0,0,-0.58],[-1.0,f,-0.58],0.05,BARK,26);S.tube([0,0,-0.58],[1.0,f,-0.58],0.05,BARK,26);
-  S.tube([0,0,0.58],[-1.0,f,0.58],0.05,BARK,26);S.tube([0,0,0.58],[1.0,f,0.58],0.05,BARK,26);
-  S.tube([0,0,-0.58],[0,0,0.58],0.05,BARK,10);S.tube([-1.15,f,-0.58],[1.15,f,-0.58],0.05,BARK,20);S.tube([-1.15,f,0.58],[1.15,f,0.58],0.05,BARK,20);
-  HAM.stand=S.done(true);
-}
 function squeak(){try{const a=ensureAC(),t=a.currentTime;
   for(let i=0;i<2;i++){const o=a.createOscillator(),g=a.createGain(),t0=t+i*0.11;o.type='sine';o.frequency.setValueAtTime(1900,t0);o.frequency.exponentialRampToValueAtTime(3100,t0+0.07);
     g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(0.09,t0+0.01);g.gain.exponentialRampToValueAtTime(0.0005,t0+0.09);o.connect(g);g.connect(sfxBus);o.start(t0);o.stop(t0+0.1)}}catch(e){}}
+/* ---------------------------------------------------------------- Coco, the hamster (drawn from soft shapes, in pastels) */
+// Coco, drawn as a little pixel-art sprite (each pixel is a block of glyphs). Left half of each row; the right half is its mirror.
+const COCO_HALF=[
+"..............","....OOOO......","...OPPPPO.....","..OPKKKPPOOOOO","..OPKKKKPPPPPP","..OPKKKKPPPPPP","..OPPKKPPPPPPP","...OPPPPPPPPPP",
+"..OPPPPPPPPPPP",".OPPPPPPPPPPPP",".OPPPPEEPPPPPP",".OPPPPEWPPPPPP",".OPPCCCCCCCCCC",".OPCKKCCCCCCNN",".OPCKKCCCCCCCM",".OPCCCCCCCCCCC",
+"..OPCCCCCCCCCC","...OPPCCCCCCCC","....OOOOOOOOOO","....OPPPPPPPPP","...OPPPPPPPCCC","...OPPPPPPCCSS","...OPPPPPPPCCT","...OPPPPPCCCCC","...OPPPPPCCCCC","....OPPPPCCCCC","....OPPPPPPPPP"];
+const COCO=COCO_HALF.map(r=>r+r.split('').reverse().join(''));
+const COCO_FOOT=["OCCCCO","OOOOOO"];
+const COCO_PAL={O:[10,4,'█'],P:[10,10,'█'],K:[5,12,'█'],C:[13,14,'█'],E:[7,0,'█'],W:[13,15,'█'],N:[5,9,'█'],M:[10,4,'█'],S:[12,12,'█'],T:[12,7,'█']};
+function drawSprite(rows,x0,y0,ps,z){
+  for(let ry=0;ry<rows.length;ry++){const r=rows[ry],ya=y0+ry*ps,yb=ya+ps,iy0=Math.ceil(ya/ch-0.5),iy1=Math.ceil(yb/ch-0.5)-1;
+    for(let rx=0;rx<r.length;rx++){const p=COCO_PAL[r[rx]];if(!p)continue;const xa=x0+rx*ps,xb=xa+ps,ix0=Math.ceil(xa/cw-0.5),ix1=Math.ceil(xb/cw-0.5)-1;
+      {const l=clamp(p[1]+(r[rx]==='P'?Math.round(1.4-ry/9):0),0,15);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++)put(ix,iy,z,p[0],l,gi(p[2]))}}}
+}
+const PASTEL_RING=[9,8,11,10,12,5];
 function renderHam(time,dt){
-  buildHam();
   const target=PS.stage==='hub'?1:0;PS.vis+=(target-PS.vis)*Math.min(1,dt*(target?1.6:3.2));
   const vis=clamp(PS.vis*1.15,0,1.001);if(vis<0.01)return;
-  PS.ang-=dt*1.55;PS.hop+=dt*2.2;
-  const SC_=1.22,ph=time*9.5,hop=PS.hop<1?0.5*Math.sin(PS.hop*Math.PI):0,by=-1.43+0.045*Math.abs(Math.sin(ph))+hop,tilt=0.03*Math.sin(ph*0.5);
-  if(PS.solo){view.S*=1.9;view.cy=H*0.42}
-  else{setModel(0,0,PS.ang,1,0,0,0);renderCloud(HAM.wheel,time,vis,false);
-  setModel();renderCloud(HAM.stand,time,vis,false)}
-  setModel(0,0,tilt,SC_,-0.15,by,0);renderCloud(HAM.body,time,vis,false);
-  for(const [lx,lz,p0] of [[0.50,0.2,0],[0.50,-0.2,Math.PI],[-0.40,0.2,Math.PI],[-0.40,-0.2,0]]){
-    const p=ph+p0,fx=lx+0.17*Math.cos(p),fy=0.02+(hop>0?0.1:0)+0.15*Math.max(0,Math.sin(p));
-    setModel(0,0,0,SC_,-0.15+fx*SC_,by+fy*SC_,lz*SC_);renderCloud(HAM.leg,time,vis,false)}
-  setModel();
+  DIS=vis;
+  PS.ang+=dt*1.15;PS.hop+=dt*2.2;
+  const R=1.5*view.S,X=view.cx,Y=view.cy,ph=time*9.5,hop=PS.hop<1?0.22*Math.sin(PS.hop*Math.PI):0,
+        bob=0.014*Math.abs(Math.sin(ph))+hop,Px=x=>X+x*R,Py=y=>Y+y*R;
+  /* the stand, the wheel */
+  const foot=1.18,sd=cw*0.9;
+  for(const [fx,m] of [[-0.9,8],[0.9,8]]){lineZ(Px(0),Py(0.05),Px(fx),Py(foot),-14,m,12);lineZ(Px(0)+sd,Py(0.05),Px(fx)+sd,Py(foot),-14,m,10)}
+  lineZ(Px(-1.05),Py(foot),Px(1.05),Py(foot),-14,11,12,gi('='));lineZ(Px(-1.05),Py(foot)+ch,Px(1.05),Py(foot)+ch,-14,11,9,gi('='));
+  const tr=0.1,x0=Math.floor((X-R*1.05)/cw),x1=Math.ceil((X+R*1.05)/cw),y0=Math.floor((Y-R*1.05)/ch),y1=Math.ceil((Y+R*1.05)/ch);
+  for(let iy=Math.max(0,y0);iy<=Math.min(ROWS-1,y1);iy++)for(let ix=Math.max(0,x0);ix<=Math.min(COLS-1,x1);ix++){
+    const dx=(ix+0.5)*cw-X,dy=(iy+0.5)*ch-Y,rr=Math.hypot(dx,dy)/R;if(rr>1||rr<1-tr)continue;
+    const a=Math.atan2(dy,dx)-PS.ang,seg=((Math.floor(a/TAU*12)%12)+12)%12,m=PASTEL_RING[seg%6],lit=Math.cos(Math.atan2(dy,dx)+2.4);
+    const edge=rr>1-cw*0.9/R||rr<1-tr+cw*0.9/R;
+    put(ix,iy,-10,m,clamp(Math.round(9+2*lit+(edge?2:0)),4,15),edge?gi('o'):(((ix+iy)&1)?gi('#'):gi('%')))}
+  for(let k=0;k<18;k++){const a=k/18*TAU+PS.ang,r0=1-tr,r1=1-tr-0.09;lineZ(Px(Math.cos(a)*r0),Py(Math.sin(a)*r0),Px(Math.cos(a)*r1),Py(Math.sin(a)*r1),-12,13,9)}
+  /* Coco: a round, front-facing hamster who runs on the spot */
+  const ps=R*1.32/28,hopPx=Math.round(R*hop/ps)*ps,blink=(time%4.3)<0.14,sx=X-14*ps,
+        topY=Y+R*0.93-28*ps;                                        // the sprite's floor sits on the inside of the wheel
+  const rows=COCO.slice(0,26).map((r,i)=>blink&&(i===10||i===11)?(i===10?r.replace(/[EW]/g,'P'):r.replace(/[EW]/g,'O')):r);
+  const bobPx=Math.round(Math.abs(Math.sin(ph))*0.6)*ps;
+  drawSprite(rows,sx,topY-hopPx-bobPx,ps,0);
+  for(const [fx,p0] of [[6,0],[16,Math.PI]]){const lift=Math.sin(ph+p0)>0.35?ps:0;drawSprite(COCO_FOOT,sx+fx*ps,topY+26*ps-lift-hopPx,ps,1)}
+  DIS=1;
 }
 
 /* ---------------------------------------------------------------- a secret in pi */
@@ -1753,7 +1781,7 @@ function piStart(){
   $('#psTitle').classList.remove('show');setTools('');setCTA('');
   const say3=()=>{if(PS.stage!=='pi')return;const L=CONFIG.ps.pi,i=PS.piLine++;if(i>=L.length)return;say(L[i],30);later(say3,L[i].length*30+3800)};
   say3();sparkle();
-  later(()=>{if(PS.stage==='pi')setCTA('[ back to the hamster ]',piBack)},6000);
+  later(()=>{if(PS.stage==='pi')setCTA('[ back to Coco ]',piBack)},6000);
 }
 function piBack(){PS.stage='hub';psHub(true)}
 function renderPi(time,dt){
@@ -1856,16 +1884,16 @@ async function cardSheet(){
 /* ---------------------------------------------------------------- the chapter itself */
 function psHub(again){
   PS.stage='hub';PS.hop=9;$('#psTitle').classList.add('show');setCTA('');
-  const small=H<720&&H>W;                                   // small phones: shorter words, two rows of buttons
+  const small=(H<720&&H>W)||H<460;                                   // small phones: shorter words, two rows of buttons
   say(small?CONFIG.ps.hubShort:CONFIG.ps.hub,24);
   setTools(small?'<button class="btn sm" id="bLet">[ ✉ letters ]</button><button class="btn sm" id="bCard">[ ↓ my card ]</button><button class="btn sm" id="bAgain">[ ↺ read it again ]</button>'
     :'<button class="btn sm" id="bLet">[ ✉ open-when letters ]</button><button class="btn sm" id="bCard">[ ↓ save my card ]</button><button class="btn sm" id="bAgain">[ ↺ read it from the beginning ]</button>',el=>{
     el.querySelector('#bLet').onclick=lettersList;el.querySelector('#bCard').onclick=cardSheet;el.querySelector('#bAgain').onclick=restartStory});
 }
 $('#psTitle').addEventListener('click',()=>{if(PS.stage==='hub')piStart()});
-SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap the hamster<br>tap the name',
+SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap Coco<br>tap the name',
   enter(){
-    PS.stage='laces';PS.vis=0;PS.hop=9;PS.sq=0;lacesInit();sheetClose();later(buildHam,900);
+    PS.stage='laces';PS.vis=0;PS.hop=9;PS.sq=0;lacesInit();sheetClose();
     $('#head').classList.remove('show');$('#psName').textContent=fillTok('{pet}');$('#psTitle').classList.remove('show');
     say(CONFIG.ps.laces);
   },
@@ -1888,9 +1916,9 @@ SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap the hamster<br>tap the name',
   tap(x,y){
     if(PS.stage==='laces'){                                // taps count too: the nearest loose end jumps to the middle
       if(LCE.done)return;let best=-1,bd=90;LCE.ropes.forEach((r,i)=>{if(r.pin)return;const e=r.nodes[RN-1],d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=i}});
-      if(best>=0)lacesPin(best);else burst(x,y,24,[5,2,6],5,9,1.2);return}
+      if(best>=0)lacesPin(best);else burst(x,y,24,[5,8,9,11,12],5,9,1.2);return}
     if(PS.stage==='hub'&&Math.hypot(x-view.cx,y-view.cy)<1.5*view.S){
-      squeak();PS.hop=0;burst(x,y,28,[5,2,6],6,10,1.5);say(CONFIG.ps.squeaks[PS.sq++%CONFIG.ps.squeaks.length],22);return}
+      squeak();PS.hop=0;burst(x,y,28,[5,8,9,11,12],6,10,1.5);say(CONFIG.ps.squeaks[PS.sq++%CONFIG.ps.squeaks.length],22);return}
     burst(x,y,36,[5,2,1],6,10,1.5);
   },
   shake(){if(PS.stage==='hub'){squeak();PS.hop=0;sparkle()}}
@@ -1924,7 +1952,6 @@ if(q.get('scene')){
       if(q.get('tied')){later(()=>{LCE.ropes.forEach((r,i)=>lacesPin(i))},400)}
       if(sg_==='hub'||sg_==='pi'||q.get('sheet')){psHub();PS.vis=+(q.get('vis')||0.0)}
       if(sg_==='pi')later(piStart,300);
-      if(q.get('solo'))PS.solo=true;
       if(q.get('sheet')==='letters')later(lettersList,500);
       if(q.get('sheet')==='letter')later(()=>lettersRead(+(q.get('n')||0)),500);
       if(q.get('sheet')==='card')later(cardSheet,500)}
