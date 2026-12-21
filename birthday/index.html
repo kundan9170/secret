@@ -391,8 +391,8 @@ const CONFIG = {
   petals: ['he loves me', 'he loves me a lot', 'he loves me, no nots', 'he still loves me', 'he loves me on Mondays too', 'he loves you, babyy. stop checking'],   // the rose: one for every petal pulled
   colour: {                                  // the rose: she picks a colour, and the rest of the story keeps it
     ask: 'Last thing. What is your favourite colour? Tap it, and the rose will wear it.',
-    got: '{c}. Remembered. I will not need to ask twice.',
-    tree: '(Look up. The tree remembered your colour too.)'
+    got: '{c}. Of course. It looks even better on you.',
+    tree: '(Look up. The tree is wearing it.)'
   },
   water: 'I planted this one for you. Press and hold anywhere to water it.',
   heartHint: 'press and hold the picture',
@@ -555,17 +555,21 @@ function bloom(){
 /* ------------------------------------------------- generic sheet builder */
 // f(u,v,out) -> out[0..2]=xyz, out[3]=ambient occlusion
 function sheetInto(cloud,off,nu,nv,f){
-  const P=cloud.pos,N=cloud.nrm,A=cloud.ao,tmp=[0,0,0,1],n=nu*nv;
+  const P=cloud.pos,A=cloud.ao,tmp=[0,0,0,1],n=nu*nv;
   for(let j=0;j<nu;j++)for(let i=0;i<nv;i++){
     f(j/(nu-1),-1+2*i/(nv-1),tmp);const o=off+j*nv+i;
     P[3*o]=tmp[0];P[3*o+1]=tmp[1];P[3*o+2]=tmp[2];A[o]=tmp[3];
   }
+  sheetNormals(cloud,off,nu,nv);
+}
+function sheetNormals(cloud,off,nu,nv){
+  const P=cloud.pos,N=cloud.nrm;
   for(let j=0;j<nu;j++)for(let i=0;i<nv;i++){
     const j0=Math.max(0,j-1),j1=Math.min(nu-1,j+1),i0=Math.max(0,i-1),i1=Math.min(nv-1,i+1);
     const a=off+j1*nv+i,b=off+j0*nv+i,c=off+j*nv+i1,d=off+j*nv+i0;
     const ux=P[3*a]-P[3*b],uy=P[3*a+1]-P[3*b+1],uz=P[3*a+2]-P[3*b+2];
     const vx=P[3*c]-P[3*d],vy=P[3*c+1]-P[3*d+1],vz=P[3*c+2]-P[3*d+2];
-    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz);
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.sqrt(nx*nx+ny*ny+nz*nz);
     const o=off+j*nv+i;
     if(l<1e-7){N[3*o]=0;N[3*o+1]=1;N[3*o+2]=0}else{N[3*o]=nx/l;N[3*o+1]=ny/l;N[3*o+2]=nz/l}
   }
@@ -577,57 +581,49 @@ function makeCloud(n,withExtras){
 
 /* ======================================================================
    THE ROSE
-   Built from real petals: five whorls (3 · 5 · 6 · 7 · 8) of cupped petal sheets around a hip,
-   with five sepals underneath. bloom 0 -> 1 opens the outer whorl first; the heart stays a tight cup.
+   One long ribbon wound into a spiral, its edge scalloped every 100 degrees, so each scallop is a petal tucked
+   behind the last, the way a real rose grows. bloom 0 -> 1: a tight furled bud, then the outside opens first.
    ====================================================================== */
-const RW=[3,5,6,7,8],RKN=29,RPU=40,RPV=54,RPT=RPU*RPV,SEPN=5,SPU=22,SPV=9,SPT=SPU*SPV;
-const WR0=[0.11,0.13,0.15,0.17,0.19],WBU=[0.04,0.08,0.115,0.15,0.185],WHC=[1.08,1.0,0.92,0.82,0.70],
-      WLO=[0.26,0.34,0.42,0.50,0.58],WOM=[0.20,0.32,0.55,0.80,1.0],WDL=[0.44,0.33,0.22,0.11,0];
-const rosePetals=makeCloud(RKN*RPT+SEPN*SPT,false);
-const PT=[];
-{const r=rng(7);let k=0;
-  for(let w=0;w<5;w++)for(let j=0;j<RW[w];j++,k++){const n=RW[w];
-    PT.push({w,th:w*0.9+j*TAU/n+0.28*(r()-0.5),al:1.38*Math.PI/n*(0.92+0.16*r()),off:0.034*j+0.012*r(),len:0.94+0.12*r(),om:0.88+0.24*r(),ph:r()*TAU,alt:(j%2?0.78:0.97)});
-    for(let jj=0;jj<RPU;jj++){const u=jj/(RPU-1);
-      // deep at the base, rose through the middle, blush at the lip of the outer petals
-      const m=w<2?15:u<0.34?15:w===2&&u<0.6?15:14;
-      for(let ii=0;ii<RPV;ii++){const o=k*RPT+jj*RPV+ii;rosePetals.mat[o]=m;rosePetals.seed[o]=r()}}}
-  for(let o=RKN*RPT;o<rosePetals.n;o++)rosePetals.mat[o]=3}
-const RHO=new Float32Array(RPU),RYY=new Float32Array(RPU),RWD=new Float32Array(RPU),RAO=new Float32Array(RPU);
+const RT=1800,RX=54,SEPN=5,SPU=26,SPV=13,SPT=SPU*SPV;
+const rosePetals=makeCloud(RT*RX+SEPN*SPT,false);
 const sstep=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
-const budEnv=y=>{const uu=clamp(y/0.70,0,1);return(0.19+0.25*Math.sin(Math.PI*Math.pow(uu,0.75)))*(1-0.5*sstep(0.72,1,uu))};  // outer-whorl silhouette of the bud
+const RS={sn:new Float32Array(RT),cs:new Float32Array(RT),X:new Float32Array(RT),k:new Float32Array(RT),e:new Float32Array(RT),c:new Float32Array(RT)};
+{const r=rng(7);
+  for(let j=0;j<RT;j++){
+    const th=Math.PI*(15-17*Math.pow(j/(RT-1),0.72)),m=((3.6*th)%TAU+TAU)%TAU/Math.PI,q=1.25*(1-m)*(1-m)-0.25;
+    RS.sn[j]=Math.sin(th);RS.cs[j]=Math.cos(th);RS.X[j]=1-0.5*q*q;RS.c[j]=Math.abs(1-m);           // c: 0 mid-petal, 1 where two petals meet
+    RS.k[j]=(15-th/Math.PI)/17;RS.e[j]=Math.exp(-th/(8*Math.PI));                                   // k: 0 at the heart, 1 outside
+    for(let i=0;i<RX;i++){const o=j*RX+i,u=i/(RX-1);
+      rosePetals.mat[o]=RS.k[j]+0.10*(r()-0.5)+0.30*(u-0.6)>0.56?14:15;rosePetals.seed[o]=r()}}
+  for(let o=RT*RX;o<rosePetals.n;o++)rosePetals.mat[o]=3}
+const budR=u=>0.10+0.27*Math.pow(Math.sin(Math.PI*Math.min(1,0.10+0.80*Math.pow(u,0.86))),0.85);     // silhouette of the bud: round shoulders, narrow lips
+const XT={x:[],y:[],e:[],r:[],a:[],t:[]};         // everything that only depends on how far along the petal we are
+for(let i=0;i<RX;i++){const x=0.03+0.97*i/(RX-1),c2=1.27689*x-1;XT.x.push(x);XT.y.push(1.95653*x*x*c2*c2);XT.e.push(sstep(0.80,1,x));XT.r.push(budR(x));XT.a.push(0.13+0.66*Math.pow(x,1.7));XT.t.push(0.22*sstep(0.90,1,x))}
 let lastRoseB=-1;
 function buildRose(b){
-  lastRoseB=b;const settle=ease(b);
-  for(let k=0;k<RKN;k++){const p=PT[k],w=p.w,wf=w/4;
-    const f=ease(clamp((b-WDL[w])/0.55,0,1)),o=clamp(f*WOM[w]*p.om,0,1);
-    const hc=WHC[w]*p.len*(1-0.20*settle*(1-0.3*wf));
-    for(let j=0;j<RPU;j++){const u=j/(RPU-1);
-      const rc=(WR0[w]+p.off+WBU[w]*Math.sin(Math.PI*Math.pow(u,0.75)))*(1-0.62*sstep(0.6,1,u)),yc=hc*Math.pow(u,0.92);
-      const ro=WR0[w]+p.off+WLO[w]*p.len*u*(0.22+0.78*u),yo=WLO[w]*p.len*(1.55*u-0.72*u*u);
-      RHO[j]=lerp(rc,ro,o);RYY[j]=lerp(yc,yo,o);
-      const sh=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(2*Math.pow(u,0.85)-1),2.4)));
-      RWD[j]=p.al*(0.26*(1-u)+0.74*sh)*(1-0.12*o);
-      RAO[j]=(0.34+0.66*Math.pow(u,0.9))*(0.86+0.14*wf)*(1-0.22*o*(1-wf)*(1-0.5*u));
+  lastRoseB=b;b*=0.50;                                      // stop at the prettiest moment: open, but still holding its heart closed
+  const P=rosePetals.pos,A=rosePetals.ao;
+  for(let j=0,n=0;j<RT;j++){
+    const k=RS.k[j],X=RS.X[j],c=RS.c[j],sn=RS.sn[j],cs=RS.cs[j],
+      kb=(0.12+0.88*k)*(0.94+0.06*X),lip=(0.035+0.05*sstep(0.7,1,k))*(1-c),hb=(1.04-0.36*k*k)*(0.70+0.30*X),                 // furled
+      o=ease(clamp(b*1.5-(1-k)*0.5,0,1)),ph=1.5708*RS.e[j]*(0.62+0.38*o),sp=Math.sin(ph),cp=Math.cos(ph),ed=0.05*sp*(1-c)-0.05*k*c,   // open
+      sh=(0.74+0.26*k),se=0.42*sstep(0.55,1,c);
+    for(let i=0;i<RX;i++,n++){
+      const x=XT.x[i],y=XT.y[i],e=XT.e[i],rb=XT.r[i]*kb+lip*e,yb=x*hb,ro=X*(x*sp+y*cp)*1.12,yo=X*(x*cp-y*sp)*0.96+ed*e,
+        rr=rb+(ro-rb)*o,q=3*n;
+      P[q]=rr*sn;P[q+1]=yb+(yo-yb)*o;P[q+2]=rr*cs;
+      const ao=XT.a[i]*sh*(1-se*(1-0.6*e))+XT.t[i];A[n]=ao>1?1:ao;
     }
-    sheetInto(rosePetals,k*RPT,RPU,RPV,(u,v,out)=>{
-      const j=(u*(RPU-1)+0.5)|0,dphi=v*RWD[j],phi=p.th+dphi+0.95*u*(1-o);
-      let rr=RHO[j];const pl=o*0.25;
-      if(pl>0.01)rr*=1+pl*Math.min(0.6,1/Math.cos(Math.min(1.2,Math.abs(dphi)))-1);
-      const u2=u*u,rip=0.022*Math.sin(v*5.5+p.ph)*u2*u2*(0.35+o),lip=0.05*o*u2*v*v;
-      out[0]=rr*Math.sin(phi);out[1]=RYY[j]+rip+lip;out[2]=rr*Math.cos(phi);
-      out[3]=Math.min(1,RAO[j]*(p.alt)*(1-0.46*sstep(0.4,1,v)+0.25*sstep(0.55,1,-v)));
-    });
   }
+  sheetNormals(rosePetals,0,RT,RX);
   // sepals: hug the bud, then fold back as it opens
-  const so=ease(clamp(b*2.4,0,1)),SB=RKN*RPT;
+  const so=ease(clamp(b*2.2,0,1)),SB=RT*RX;
   for(let s=0;s<SEPN;s++){const az=s*TAU/SEPN+0.4+(s%2?0.06:-0.06);
     sheetInto(rosePetals,SB+s*SPT,SPU,SPV,(u,v,out)=>{
-      const yc=-0.02+0.54*u,rc=budEnv(yc)+0.03,ro=0.14+0.55*u,yo=-0.02+0.10*u-0.30*u*u;
-      const rho=lerp(rc,ro,so),y=lerp(yc,yo,so);
-      const wd=0.09*Math.sqrt(Math.sin(Math.PI*Math.pow(u,0.8)))*(1-0.35*u);
-      const ph=az+v*wd/Math.max(0.12,rho);
-      out[0]=(rho+0.05*wd*v*v*0)*Math.sin(ph);out[1]=y-0.03*v*v*wd*8;out[2]=rho*Math.cos(ph);out[3]=0.50+0.50*u;
+      const yc=-0.03+0.50*u,rc=budR(clamp(yc/0.80,0,1))+0.03+0.045*sstep(0.75,1,u),ro=0.12+0.52*u,yo=-0.03+0.04*u-0.30*u*u;
+      const rho=lerp(rc,ro,so),y=lerp(yc,yo,so),wd=0.17*Math.pow(1-u,0.7)*(0.55+0.45*Math.sin(Math.PI*Math.min(1,u+0.25)))+0.008;
+      const ph=az+v*wd/Math.max(0.16,rho);
+      out[0]=rho*Math.sin(ph);out[1]=y-0.25*v*v*wd;out[2]=rho*Math.cos(ph);out[3]=0.42+0.35*u+0.3*Math.exp(-v*v*16);
     });
   }
 }
@@ -651,7 +647,7 @@ const roseBody=(()=>{
         c.pos[3*o]=p[0]+dx*(0.035+0.085*q)+rad*Math.cos(b)*dz;
         c.pos[3*o+1]=p[1]-0.025*q+rad*Math.sin(b);
         c.pos[3*o+2]=p[2]+dz*(0.035+0.085*q)-rad*Math.cos(b)*dx;
-        c.nrm[3*o]=dx;c.nrm[3*o+2]=dz;c.mat[o]=4;c.ao[o]=0.9;o++}}}
+        c.nrm[3*o]=dx;c.nrm[3*o+2]=dz;c.mat[o]=3;c.ao[o]=0.9;o++}}}
   const leaf=(off,nu,nv,s,az,len,wid,droop)=>{
     const p=stemC(s),dx=Math.cos(az),dz=Math.sin(az);
     sheetInto(c,off,nu,nv,(u,v,out)=>{
@@ -887,7 +883,7 @@ function frame(now){
   if(st.scene==='gift'){view.ry=0.62+0.2*Math.sin(time*0.5);st.vy=0}
   else if(st.scene==='ps'){view.ry=-0.5+0.15*Math.sin(time*0.42);st.vy=0}
   else if(!st.dragging){view.ry+=(st.vy)*dt;st.vy+=((st.started?0.28:0.16)-st.vy)*Math.min(1,dt*0.9)}
-  if(slow<2&&st.started&&!st.trans&&!document.hidden){slowT+=dt;if(++slowN>=90){if(slowT/slowN>0.04){slow++;if(slow>1){resize();makeStars()}}slowT=slowN=0}}
+  if(slow<2&&st.started&&!(st.scene==='rose'&&st.bloom<1)&&!st.trans&&!document.hidden){slowT+=dt;if(++slowN>=90){if(slowT/slowN>0.04){slow++;if(slow>1){resize();makeStars()}}slowT=slowN=0}}
   zb.fill(-1e10);gl.fill(0);
   layout();
   drawBackdrop(time,st.scene,dt);
@@ -1366,8 +1362,8 @@ SC.rose={rx:0.4,amb:46,hint:'drag to turn it<br>tap to pull a petal',
     later(()=>{wi=0;typeWish(0)},4800);
   },
   render(time,dt){
-    const b=st.bloom*(1-0.07*st.pulse);if(Math.abs(b-lastRoseB)>0.0015)buildRose(b);
-    if(!st.dragging)view.rx+=(lerp(0.34,0.7,ease(b))-view.rx)*Math.min(1,dt*1.8);
+    const b=st.bloom*(1-0.07*st.pulse);if(Math.abs(b-lastRoseB)>(st.bloom<1?0.0045:0.002)||(st.bloom===1&&st.pulse<0.01&&lastRoseB!==b&&Math.abs(b-lastRoseB)>0.0005))buildRose(b);
+    if(!st.dragging)view.rx+=(lerp(0.30,0.62,ease(b))-view.rx)*Math.min(1,dt*1.8);
     renderRose(time);rimLight(0.085);},
   shake(){burst(W/2,H*0.4,120,[0,1,2,5],14,18,2.6);st.pulse=1}
 };
