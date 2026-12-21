@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Happy birthday, babyy ♥</title>
+<title>Happy birthday, Tanishka ♥</title>
 <meta name="claude:search" content="An interactive romantic birthday greeting. A rotating 3D rose, or a blossom tree, drawn entirely out of ASCII characters, with a typed-out sequence of birthday wishes, falling petals, fireworks and soft background music. Drag to turn the flower, tap for petals, switch between rose and tree. Resembles the trendy ASCII 3D rose code-art animations.">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="theme-color" content="#0b0516">
@@ -277,7 +277,7 @@
 
 <header id="head">
   <span class="kicker">happy birthday</span>
-  <span class="name" id="nameEl">babyy</span>
+  <span class="name" id="nameEl">Tanishka</span>
 </header>
 
 <div id="tl" class="corner">~/for-<b id="tlName">babyy</b> <span style="opacity:.6">♥ v19.0</span></div>
@@ -322,6 +322,7 @@
    EDIT ME — everything personal lives here
    ===================================================================== */
 const CONFIG = {
+  heading: 'Tanishka',                       // the big name in the headings and on the card
   name: 'babyy', nick: 'babyy', pet: 'QT3.14',
   candles: 19,
   // MUSIC — an original score is written in code and always plays. Any chapter can ALSO be given a real song:
@@ -2060,7 +2061,7 @@ async function makeCard(){
   const nb=Math.min(PS.cardBottom+150,1090);
   x.textAlign='center';x.textBaseline='alphabetic';
   g=x.createLinearGradient(260,0,820,0);g.addColorStop(0,'#ffd9e5');g.addColorStop(0.5,'#ffffff');g.addColorStop(1,'#ff9fbf');x.fillStyle=g;
-  x.font='italic 500 168px '+SERIF;x.fillText(CONFIG.name,Wc/2,nb);
+  x.font='italic 500 168px '+SERIF;x.fillText(CONFIG.heading,Wc/2,nb);
   x.fillStyle='#ffc9dc';x.font='700 30px '+MONO;spaced(fillTok(CONFIG.card.line).toUpperCase(),Wc/2,nb+78,9);
   x.fillStyle='#ffe3ee';x.font='italic 500 50px '+SERIF;x.fillText(fillTok(CONFIG.card.sub),Wc/2,nb+144);
   x.fillStyle='#ff5c8a';x.font='700 40px '+SERIF;x.fillText('♥',Wc/2,Hc-92);
@@ -2075,8 +2076,8 @@ async function cardSheet(){
   const tip=mkEl('p','note','press and hold the picture if the button does nothing');
   const row=mkEl('div','row'),sv=mkEl('button','btn sm','[ ↓ save to my phone ]'),cl=mkEl('button','btn sm','[ close ]');cl.onclick=sheetClose;
   sv.onclick=async()=>{
-    try{const blob=await new Promise(r=>cv2.toBlob(r,'image/png')),file=new File([blob],'for-'+CONFIG.name.toLowerCase()+'-19.png',{type:'image/png'});
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Happy birthday, '+CONFIG.name+' ♥'});return}
+    try{const blob=await new Promise(r=>cv2.toBlob(r,'image/png')),file=new File([blob],'for-'+CONFIG.heading.toLowerCase()+'-19.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Happy birthday, '+CONFIG.heading+' ♥'});return}
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;document.body.appendChild(a);a.click();a.remove();tip.textContent='if nothing was saved, press and hold the picture and choose save.'
     }catch(e){if(e&&e.name==='AbortError')return;tip.textContent='press and hold the picture to save it'}};
   row.appendChild(sv);row.appendChild(cl);root.appendChild(row);root.appendChild(tip);
@@ -2126,8 +2127,8 @@ SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap Coco<br>tap the name',
 };
 
 /* -------------------------------------------------------------- start */
-$('#nameEl').textContent=CONFIG.name;$('#tlName').textContent=CONFIG.name.toLowerCase();
-document.title='Happy birthday, '+CONFIG.name+' ♥';
+$('#nameEl').textContent=CONFIG.heading;$('#tlName').textContent=CONFIG.name.toLowerCase();
+document.title='Happy birthday, '+CONFIG.heading+' ♥';
 // she can close it halfway and come back to the same page (remembered only on her own phone)
 const SAVE='nineteen.at',PREVIEW=/[?&]scene=/.test(location.search);let resumeAt=null;
 const remember=()=>{if(PREVIEW)return;try{localStorage.setItem(SAVE,JSON.stringify({at:st.scene,un:[...st.unlocked]}))}catch(e){}};
