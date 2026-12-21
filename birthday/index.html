@@ -398,7 +398,7 @@ const CONFIG = {
   heart: 'that is my heart, every time your name lights up my phone',
   promiseCta: '[ one last thing → ]',
   letter: [                                  // chapter VII · the portrait and the letter
-    'This is what I see when I close my eyes.',
+    'This is what I see when I close my eyes. Even the small bindi you put on last, after all the makeup. I absolutely love that.',
     'About nine months ago, {name}, I left a comment under a stranger’s post. It is the best thing I have ever done.',
     'I cannot write songs. I can write code. So I wrote you this, one line at a time, and every line is you.',
     'Thank you for the trampoline falls, the dropped ramen, the pani puri evenings, and every ordinary day you made feel planned.',
@@ -1671,6 +1671,7 @@ SC.tree={rx:0.14,amb:70,hint:'hold to water it<br>shake for blossoms',
    CHAPTER VII · THE LETTER — the blossoms gather into her, and he asks again
    ====================================================================== */
 const LT={cells:null,t:0,mx:-1,my:-1,mt:0,pulse:0,voice:null,voiceOk:false,asked:false};
+const BINDI=[75,33],BINDI_AT=8.6;                 // where it sits in the portrait, and when it lands: last, after everything else
 let PB=null;
 function pbox(){   // the visible part of the portrait (the vignette leaves empty margins)
   if(PB)return PB;const P=window.PORTRAIT;if(!P)return null;
@@ -1725,7 +1726,7 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
   enter(){
     if(!LT.cells)buildLetter();LT.t=0;LT.asked=false;LT.pulse=0;
     $('#head').classList.remove('show');loadVoice();
-    LT.beat=0;LT.held=false;later(()=>playLines(CONFIG.letter,afterLetter,letterGap),3600);
+    LT.beat=0;LT.held=false;LT.bindi=false;later(()=>playLines(CONFIG.letter,afterLetter,letterGap),3600);
     later(()=>setTools('<span class="st">♥ '+CONFIG.heartHint+'</span>'),6200);
   },
   leave(){labelsEl.innerHTML='';LT.asked=false;if(LT.voice){LT.voice.pause();duck(false)}},
@@ -1756,6 +1757,13 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
       }
       put(Math.round(x),Math.round(y),100,m,l,g);
     }
+    this.bindi(dt,ox,oy,midI,midJ);
+  },
+  bindi(dt,ox,oy,midI,midJ){
+    const t=LT.t-BINDI_AT;if(t<0)return;if(!LT.bindi){LT.bindi=true;if(t<1){chime(7,0.05);buzz(12)}}
+    const k=ease(clamp(t/0.9,0,1)),sw=LT.pulse*0.022,x=Math.round(ox+BINDI[0]+(BINDI[0]-midI)*sw),y=Math.round(oy+BINDI[1]+(BINDI[1]-midJ)*sw-(1-k)*7),glow=clamp(1-(t-0.9)/1.6,0,1);
+    const L=9+Math.round(glow*4);SOL=1;put(x,y,101,0,L,gi('@'));put(x+1,y,101,0,L,gi('@'));SOL=0;put(x-1,y,101,0,L-2,gi('('));put(x+2,y,101,0,L-2,gi(')'));
+    if(k<1||glow>0)for(const [a,b] of [[-3,0],[4,0],[0,-1],[1,1]])put(x+a,y+b,101,6,Math.round(6+8*glow),1);
   },
   move(x,y){LT.mx=x/cw;LT.my=y/ch;LT.mt=performance.now()},
   tap(x,y){LT.mx=x/cw;LT.my=y/ch;LT.mt=performance.now();burst(x,y,36,[1,2,5],6,10,1.6);LT.pulse=Math.max(LT.pulse,0.5);chime(5+((Math.random()*4)|0),0.06)},
@@ -2046,6 +2054,7 @@ async function makeCard(){
     x.font='700 '+fs2.toFixed(2)+'px '+MONO;x.textAlign='center';x.textBaseline='middle';
     for(let j=B.j0;j<=B.j1;j++)for(let i=B.i0;i<=B.i1;i++){const k=j*P.cols+i,c=P.g[k];if(c===' ')continue;
       const m=+P.m[k],l=Math.min(15,parseInt(P.l[k],16)+3);x.fillStyle=PAL[m][l];x.fillText(c,left+(i-B.i0+0.5)*cwid,top+(j-B.j0+0.5)*chh)}
+    x.fillStyle='#b3122f';x.beginPath();x.arc(left+(BINDI[0]-B.i0+1)*cwid,top+(BINDI[1]-B.j0+0.5)*chh,cwid*1.35,0,TAU);x.fill();
     PS.cardBottom=top+B.h*chh;
   }else{x.font='700 300px '+SERIF;x.textAlign='center';x.fillStyle='#ff7fa6';x.fillText('♥',Wc/2,760);PS.cardBottom=860}
   const nb=Math.min(PS.cardBottom+150,1090);
