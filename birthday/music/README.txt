@@ -8,10 +8,13 @@ You can ALSO give any chapter a real song:
   2. In index.html, find  CONFIG.tracks  at the top of the script. By default:
          tracks: { letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', artist: 'olivia rodrigo' } }
      That means: in the last chapter (the letter), the score fades out and "teenage dream" fades in.
-     Add more lines to give other chapters their own song (the keys are: gift, rose, cake, sky, stars, tree, letter).
+     Add more lines to give other chapters their own song (the keys are: gift, rose, cake, sky, stars, tree, letter, ps).
+     Optional extras:  start: 42   (begin 42 seconds in)     volume: 0.6   (0 to 1, normal is 0.85)
+     Give two chapters in a row the same src and the song carries on without restarting.
   3. If a file is missing, that chapter simply keeps the original score. Nothing breaks.
 
 I did not include any copyrighted songs. You supply the mp3.
+This repository and its website are public, so any file placed here can be downloaded by anyone.
 
 VOICE NOTE (optional, and the most personal thing you can add)
 -------------------------------------------------------------
