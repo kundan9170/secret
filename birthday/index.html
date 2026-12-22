@@ -1810,7 +1810,7 @@ SC.tree={rx:0.14,amb:70,hint:'hold to water it<br>shake for blossoms',
 /* ======================================================================
    CHAPTER VII · THE LETTER — the blossoms gather into her, and he asks again
    ====================================================================== */
-const LT={hearts:[],hx:-99,hy:-99,cells:null,t:0,mx:-1,my:-1,mt:0,pulse:0,voice:null,voiceOk:false,asked:false};
+const LT={hearts:[],h:null,bc:null,cells:null,t:0,mx:-1,my:-1,mt:0,pulse:0,voice:null,voiceOk:false,asked:false};
 const BINDI=[75,33],BINDI_AT=8.6;                 // where it sits in the portrait, and when it lands: last, after everything else
 let PB=null;
 function pbox(){   // the visible part of the portrait (the vignette leaves empty margins)
@@ -1825,8 +1825,8 @@ function letterFs(){
   return clamp(Math.min(base,(wide?W*0.52:W*0.98)/(B.w*0.6),(wide?H*0.84:H*0.5)/(B.h*1.18)),3.2,10);
 }
 // how far the edge of a heart of size 1 is from its middle, in every direction
-const HRAD=(()=>{const o=new Float32Array(128).fill(0);for(let i=0;i<4000;i++){const t=i/4000*TAU,x=Math.pow(Math.sin(t),3),y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)/16,k=((Math.atan2(y,x)/TAU+1)%1*128)|0;o[k]=Math.max(o[k],Math.hypot(x,y))}for(let i=0;i<128;i++)if(!o[i])o[i]=o[(i+127)%128];return o})();
-function heartWave(x,y,max,T){if(LT.hearts.length>7)LT.hearts.shift();LT.hearts.push({x:x/cw,y:y/ch,max,T,t:0,R:0.01,f:1,A:0})}
+const HRAD=(()=>{const o=new Float32Array(128).fill(0);for(let i=0;i<4000;i++){const t=i/4000*TAU,x=Math.pow(Math.sin(t),3),y=-(12*Math.cos(t)-6.6*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)/16,k=((Math.atan2(y,x)/TAU+1)%1*128)|0;o[k]=Math.max(o[k],Math.hypot(x,y))}for(let i=0;i<128;i++)if(!o[i])o[i]=o[(i+127)%128];return o})();
+function openHeart(x,y,size,ms){if(LT.hearts.length>5)LT.hearts.shift();const h={x:x/cw,y:y/ch,size,R:0,v:0,held:false,until:performance.now()+ms};LT.hearts.push(h);return h}
 function buildLetter(){
   const P=window.PORTRAIT;LT.cells=[];if(!P)return;
   const R=rng(7),petals=[TILDE,TICK,gi("'"),1];
@@ -1875,17 +1875,16 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
     LT.beat=0;LT.held=false;LT.bindi=false;later(()=>playLines(CONFIG.letter,afterLetter,letterGap),3600);
     later(()=>setTools('<span class="st">♥ '+CONFIG.heartHint+'</span>'),6200);
   },
-  leave(){labelsEl.innerHTML='';LT.asked=false;if(LT.voice){LT.voice.pause();duck(false)}},
+  leave(){labelsEl.innerHTML='';LT.asked=false;LT.hearts.length=0;LT.h=null;if(LT.voice){LT.voice.pause();duck(false)}},
   render(time,dt){
     if(down&&performance.now()-down.t>420){          // a finger resting on her picture: his heart answers
-      LT.beat-=dt;if(LT.beat<=0){LT.beat=0.92;LT.pulse=1;heartWave(lastMove.x,lastMove.y,16,0.95);thump(0);thump(0.24);buzz([28,190,38]);
+      LT.beat-=dt;if(LT.beat<=0){LT.beat=0.92;LT.pulse=1;if(LT.h)LT.h.v+=34;thump(0);thump(0.24);buzz([28,190,38]);
         parts.push({x:lastMove.x/cw,y:lastMove.y/ch-2,vx:rnd(-3,3),vy:-9,ph:rnd(0,TAU),life:1.8,max:1.8,g:H_,m:her>0?14:1,z:120,grav:-1,sway:3,amb:false,lvl:15});
         if(!LT.held){LT.held=true;later(()=>floatWord(W<720?W/2:view.cx,W<720&&H>W?H*0.61+54:H*0.9,CONFIG.heart,4200),900)}}
     }else LT.beat=0;
     const P=window.PORTRAIT;LT.t+=dt;LT.pulse*=Math.pow(0.03,dt);
     if(!P||!LT.cells)return;
     const B=pbox(),wide=isWide(),ox=Math.round((wide?COLS*0.68:COLS*0.5)-(B.i0+B.i1)/2),oy=wide?Math.round(ROWS*0.5-(B.j0+B.j1)/2):Math.round(Math.max(56,H*0.335-B.h*ch/2)/ch-B.j0),boost=0;
-    const midI=(B.i0+B.i1)/2,midJ=(B.j0+B.j1)/2;
     const cs=LT.cells,HT=LT.hearts,pl=(LT.pulse*4)|0;
     for(let n=0;n<cs.length;n++){const c=cs[n],tt=LT.t-c.d;if(tt<0)continue;
       const e=tt>=2.4?1:tt/2.4,tx=ox+c.i,ty=oy+c.j;let x,y,g=c.g,l=c.l,m=c.m;
@@ -1893,35 +1892,39 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
         const k=ease(e),r=1-k,th=r*2.4,co=Math.cos(th),sn=Math.sin(th),sx=c.sx*r,sy=c.sy*r;
         x=tx+sx*co-sy*sn;y=ty+(sx*sn+sy*co)*0.5;g=c.f;m=c.fm;l=5+((k*10)|0);
       }else{
-        const sw=LT.pulse*0.022;x=tx+(c.i-midI)*sw;y=ty+(c.j-midJ)*sw;
+        x=tx;y=ty;
         l=Math.min(15,l+boost+((Math.max(0,1-(tt-2.4)*1.4)*5)|0)+pl);
         if(m===5||m===6||m===1)l=clamp(l+Math.round(Math.sin(time*1.7+c.ph)*1.2),2,15);
-        // a touch pushes her picture aside along the line of a heart; every character hangs on a spring, so it wobbles and swings back
-        let ax=0,ay=0,near=0;
-        for(const h of HT){const dx=(tx-h.x)*0.508,dy=ty-h.y,d=Math.hypot(dx,dy);if(d>h.R*1.2+9)continue;
-          const e=d-h.R*HRAD[((Math.atan2(dy,dx)/TAU+1)%1*128)|0],w=h.A*1.5+0.8,p=h.f*Math.exp(-e*e/(w*w)),dir=(e<0?-0.75:1)*h.A*p/(d+0.3);
-          ax+=dx*dir;ay+=dy*dir;if(p>near)near=p}
-        if(near>0.02||c.ox||c.oy){
-          c.vx+=((ax-c.ox)*150-c.vx*6)*dt;c.vy+=((ay-c.oy)*150-c.vy*6)*dt;c.ox+=c.vx*dt;c.oy+=c.vy*dt;
-          if(near<=0.02&&Math.abs(c.ox)+Math.abs(c.oy)+(Math.abs(c.vx)+Math.abs(c.vy))*0.1<0.05)c.ox=c.oy=c.vx=c.vy=0;
+        // a touch pushes the characters apart and leaves an empty heart; each one hangs on a spring, so they wobble and swing back
+        let ax=0,ay=0,hit=false;
+        for(const h of HT){if(h.R<0.25)continue;const dx=(tx-h.x)*0.508,dy=ty-h.y,d=Math.hypot(dx,dy);if(d>h.R*1.75+4)continue;
+          const e=h.R*HRAD[((Math.atan2(dy,dx)/TAU+1)%1*128)|0],o=e*1.45+2.5;if(d>=o)continue;
+          const k=(Math.sqrt(e*e+d*d*(1-e*e/(o*o)))-d)/(d||1);ax+=(d?dx:0.01)*k;ay+=(d?dy:-1)*k;hit=true}       // whatever was inside is squeezed into a rim around the heart
+        if(hit||c.ox||c.oy){
+          c.vx+=((ax-c.ox)*190-c.vx*9)*dt;c.vy+=((ay-c.oy)*190-c.vy*9)*dt;c.ox+=c.vx*dt;c.oy+=c.vy*dt;
+          if(!hit&&Math.abs(c.ox)+Math.abs(c.oy)+(Math.abs(c.vx)+Math.abs(c.vy))*0.1<0.05)c.ox=c.oy=c.vx=c.vy=0;
           x+=c.ox/0.508;y+=c.oy;
-          if(near>0.45){m=her>0?14:2;l=Math.max(l,Math.round(6+9*near));if(near>0.8)g=H_}else l=Math.min(15,l+Math.round(5*near));
         }
       }
       put(Math.round(x),Math.round(y),100,m,l,g);
     }
-    for(let i=HT.length-1;i>=0;i--){const h=HT[i];h.t+=dt;const k=h.t/h.T;if(k>=1){HT.splice(i,1);continue}
-      h.R=h.max*(1-Math.exp(-3.6*h.t)*Math.cos(10*h.t));h.f=1-sstep(0.6,1,k);h.A=clamp(h.max*0.13,0.7,2.8)*(1+0.5*Math.exp(-1.6*h.t)*Math.sin(17*h.t))}   // springs open, overshoots, settles
-    this.bindi(dt,ox,oy,midI,midJ);
+    for(let i=HT.length-1;i>=0;i--){const h=HT[i],open=h.held||performance.now()<h.until;                      // the heart itself is springy too
+      h.v+=(((open?h.size:0)-h.R)*130-h.v*7.5)*dt;h.R=Math.max(0,h.R+h.v*dt);if(!open&&h.R<0.05&&Math.abs(h.v)<1)HT.splice(i,1)}
+    this.bindi(dt,ox,oy);
   },
-  bindi(dt,ox,oy,midI,midJ){
+  bindi(dt,ox,oy){
     const t=LT.t-BINDI_AT;if(t<0)return;if(!LT.bindi){LT.bindi=true;if(t<1){chime(7,0.05);buzz(12)}}
-    const k=ease(clamp(t/0.9,0,1)),sw=LT.pulse*0.022,x=Math.round(ox+BINDI[0]+(BINDI[0]-midI)*sw),y=Math.round(oy+BINDI[1]+(BINDI[1]-midJ)*sw-(1-k)*7),glow=clamp(1-(t-0.9)/1.6,0,1);
+    const k=ease(clamp(t/0.9,0,1)),b=LT.bc||(LT.bc=LT.cells.reduce((a,c)=>Math.hypot(c.i-BINDI[0],c.j-BINDI[1])<Math.hypot(a.i-BINDI[0],a.j-BINDI[1])?c:a)),
+      x=Math.round(ox+BINDI[0]+b.ox/0.508),y=Math.round(oy+BINDI[1]+b.oy-(1-k)*7),glow=clamp(1-(t-0.9)/1.6,0,1);
     const L=9+Math.round(glow*4);SOL=1;put(x,y,101,0,L,gi('@'));put(x+1,y,101,0,L,gi('@'));SOL=0;put(x-1,y,101,0,L-2,gi('('));put(x+2,y,101,0,L-2,gi(')'));
     if(k<1||glow>0)for(const [a,b] of [[-3,0],[4,0],[0,-1],[1,1]])put(x+a,y+b,101,6,Math.round(6+8*glow),1);
   },
-  move(x,y,dx,dy,dtm,isDown){if(Math.hypot(x-LT.hx,y-LT.hy)<(isDown?34:70))return;LT.hx=x;LT.hy=y;heartWave(x,y,isDown?4.5:3.5,0.9)},   // little hearts follow her finger
-  tap(x,y){heartWave(x,y,20,2.6);LT.pulse=Math.max(LT.pulse,0.35);buzz(12);chime(5+((Math.random()*4)|0),0.06)},
+  down(x,y){LT.h=openHeart(x,y,9.5,1300);LT.h.held=true},
+  move(x,y,dx,dy,dtm,isDown){                       // the heart follows her finger (or a mouse passing over)
+    let h=LT.h;if(!isDown&&(!h||!LT.hearts.includes(h)||performance.now()>h.until+250))h=LT.h=openHeart(x,y,5,300);
+    if(h){h.x=x/cw;h.y=y/ch;if(!isDown)h.until=Math.max(h.until,performance.now()+300)}},
+  up(){if(LT.h){LT.h.held=false;LT.h=null}},
+  tap(){buzz(12);chime(5+((Math.random()*4)|0),0.06)},
   shake(){LT.pulse=1;burst(W*0.5,H*0.4,60,[1,2,5,6],4,16,2)}
 };
 
