@@ -334,6 +334,12 @@ const CONFIG = {
     hello: 'Happy birthday, {name}. I tied this ribbon myself, so it is terrible. I am much better with shoelaces, as you know.',
     how: ['Tap it, or drag across it, until it gives.', 'Give it a good shake, tap it, or rattle it with your finger.'],
     open: 'A rose. Still a bud. Everything good starts small, and a little bit scared.',
+    egg: 'Oh, and one chocolate egg. The kind with a surprise inside. Go on, tap it.',
+    eggTaps: [                               // what each tap on the egg answers; the last one repeats
+      'It rattles. There is definitely something in there.',
+      'No peeking, {name}. This one opens later.',
+      'Still later. Good surprises like to take their time.'
+    ],
     cta: '[ let it bloom → ]'
   },
   wishes: [                                  // chapter II · what I noticed first
@@ -415,7 +421,7 @@ const CONFIG = {
     tied: 'Perfect. Next time I will still be the one kneeling down to do it. It is my favourite part of every walk.',
     hub: 'The rest of what would not fit in one letter. Say hi to Coco, and open a letter whenever you need one.',
     hubShort: 'Say hi to Coco, and open a letter whenever you need one.',   // used on small phones
-    squeaks: ['Coco: squeak. (translation: happy birthday.)', 'Coco: squeak squeak. (translation: you are my favourite human.)', 'Coco: squeak. (translation: more sunflower seeds, please.)', 'Coco: squeak! (translation: go and open a letter.)'],
+    squeaks: ['Coco: squeak. (translation: happy birthday. Also, I know what is in the egg.)', 'Coco: squeak squeak. (translation: you are my favourite human.)', 'Coco: squeak. (translation: more sunflower seeds, please.)', 'Coco: squeak! (translation: go and open a letter.)'],
     pi: ['3.14159265358979… It never ends, and it never repeats.', 'I wanted a name for you that did the same.', 'Nine months in, and I am still only on the first few digits of you.']
   },
   openWhen: [                                // chapter VIII · letters for later (blank line = new paragraph)
@@ -455,7 +461,8 @@ const STOPS=[
   ['#221c0a','#6e5a1e','#d4b24a','#ffe08a','#fff2c4','#fffdf0'],   // 12 butter
   ['#1c1612','#5a4a3c','#c4a890','#f0dcc8','#fff0e2','#ffffff'],   // 13 cream
   ['#2c0c1e','#8c2e5a','#dc6a9c','#ff9dc4','#ffc9e0','#fff2f8'],   // 14 pastel pink (outer petals)
-  ['#22061a','#6e123e','#bc2c66','#ee5c94','#ff96bc','#ffd6e6']    // 15 deep pink (the heart of the rose)
+  ['#22061a','#6e123e','#bc2c66','#ee5c94','#ff96bc','#ffd6e6'],   // 15 deep pink (the heart of the rose)
+  ['#2a0c02','#7a2606','#d14e10','#ff7a24','#ffa85c','#ffe0bd']    // 16 orange (the egg)
 ];
 const NM=STOPS.length;
 const HER=[['Pink',336,1],['Red',352,1],['Peach',18,1],['Yellow',46,1],['Green',152,.8],['Blue',210,1],['Purple',266,.95],['White',340,.16]];   // name, hue, saturation
@@ -1230,7 +1237,7 @@ function collector(){
   const finish=()=>{const n=acc.A.length,c=makeCloud(n,false);c.pos.set(acc.P);c.nrm.set(acc.N);c.ao.set(acc.A);c.mat.set(acc.M);return c};
   return {add,finish};
 }
-const gift={body:null,lid:null,prog:0,kick:0,phase:'idle',t:0,shown:-1};
+const gift={body:null,lid:null,egg:null,eggT:-1,eggK:0,eggN:0,prog:0,kick:0,phase:'idle',t:0,shown:-1};
 function trim(C,p0,p1,r){   // thin gold tube from p0 to p1 — gives the box crisp edges
   const d=[p1[0]-p0[0],p1[1]-p0[1],p1[2]-p0[2]],l=Math.hypot(d[0],d[1],d[2]);d[0]/=l;d[1]/=l;d[2]/=l;
   const a=Math.abs(d[1])<0.9?[0,1,0]:[1,0,0];
@@ -1268,8 +1275,23 @@ function buildGift(){
     trim(L,at(l0,1.0),at(l0,1.26),0.05);trim(L,at(l0,1.0),at(l1,1.0),0.05);trim(L,at(l0,1.26),at(l1,1.26),0.05);
   }
   gift.body=B.finish();gift.lid=L.finish();
+  // the egg: cream on top, orange below, a wavy seam between them, a small heart on the front
+  const E=collector(),heart=(x,y)=>{x=Math.abs(x)/0.19;y/=0.19;return Math.hypot(x-0.52,y-0.42)<0.54||(y<0.42&&y>-1.05&&x<(y+1.05)*0.70)};
+  E.add(120,190,(u,v,o)=>{const th=Math.PI*(1-u),a=v*Math.PI,c=Math.cos(th),q=0.44*Math.sin(th)*(1-0.24*c);
+    o[0]=q*Math.sin(a);o[1]=0.64+0.64*c;o[2]=q*Math.cos(a);o[3]=0.55+0.45*u-0.3*Math.exp(-Math.pow((o[1]-0.60-0.05*Math.sin(a*4))/0.022,2))},
+    (u,v)=>{const a=v*Math.PI,c=Math.cos(Math.PI*(1-u)),y=0.64+0.64*c,x=0.44*Math.sin(Math.PI*u)*(1-0.24*c)*Math.sin(a);
+      return y<0.60+0.05*Math.sin(a*4)?16:Math.abs(a)<1.2&&heart(x,y-0.92)?1:13});
+  gift.egg=E.finish();
 }
-function giftReset(){gift.prog=0;gift.kick=0;gift.phase='idle';gift.t=0;gift.shown=-1}
+const EGG_AT=[1.62*Math.cos(0.62)-0.75*Math.sin(0.62),1.62*Math.sin(0.62)+0.75*Math.cos(0.62)];   // on the floor, front right of the box
+function eggOut(){if(gift.eggT>=0)return;gift.eggT=0;chime(6,0.06);say(CONFIG.gift.egg);later(()=>setCTA(CONFIG.gift.cta,()=>goTo('rose')),2600)}
+function eggHit(x,y){if(gift.eggT<0.9)return false;const P=[0,0,0];proj(EGG_AT[0],0.64,EGG_AT[1],P);return Math.hypot(x-P[0],y-P[1])<Math.max(48,0.8*view.S)}
+function eggTap(){
+  const T=CONFIG.gift.eggTaps;gift.eggK=1;buzz([10,40,10,40,10]);for(let i=0;i<4;i++)setTimeout(()=>chime(i%2?1:3,0.05),i*85);
+  const P=[0,0,0];proj(EGG_AT[0],1.28,EGG_AT[1],P);burst(P[0],P[1],16,[6,16,5],6,8,1.1);
+  say(T[Math.min(gift.eggN++,T.length-1)]);
+}
+function giftReset(){gift.prog=0;gift.kick=0;gift.phase='idle';gift.t=0;gift.shown=-1;gift.eggT=-1;gift.eggK=0;gift.eggN=0}
 function giftPoke(a){if(gift.phase!=='idle')return;gift.prog=clamp(gift.prog+a,0,1.05);gift.kick=1;buzz(14);chime((gift.prog*8)|0,0.05)}
 function giftPop(){
   gift.phase='pop';gift.t=0;gift.prog=1;puff();sparkle();st.pulse=1;
@@ -1277,7 +1299,7 @@ function giftPop(){
   say('');setTools('');
   later(()=>{gift.phase='done';
     say(CONFIG.gift.open);
-    setCTA(CONFIG.gift.cta,()=>goTo('rose'))},3600);
+    later(()=>{if(st.scene==='gift')eggOut()},CONFIG.gift.open.length*32+2300)},3600);
 }
 function giftBar(){
   const n=Math.min(10,Math.floor(gift.prog*10));if(n===gift.shown)return;gift.shown=n;
@@ -1315,6 +1337,13 @@ SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
       setModel(0,time*0.5,0,lerp(0.3,1.12,k),0,lerp(0.3,2.45,k)+bob,0);
       if(lastRoseB!==0)buildRose(0);renderCloud(roseBody,time,9,false);renderCloud(rosePetals,time,9,false);
     }
+    if(g.eggT>=0){                                        // the egg hops out after it, bounces, and wobbles when tapped
+      const a=g.eggT;g.eggT+=dt;g.eggK*=Math.pow(0.18,dt);
+      const k=clamp(a/0.9,0,1),b=a-0.9,y=k<1?1.0*(1-k)+4*1.1*k*(1-k):b<0.45?0.28*4*(b/0.45)*(1-b/0.45):0;
+      const hop=g.eggK>0.02?0.30*g.eggK*Math.abs(Math.sin(time*9)):0;
+      setModel(0,-0.62+0.25*Math.sin(time*0.9),0.05*Math.sin(time*1.7)+0.42*g.eggK*Math.sin(time*26),lerp(0.45,1,k),EGG_AT[0]*k,y+hop,EGG_AT[1]*k);
+      renderCloud(gift.egg,time,9,false);
+    }
     setModel();rimLight();
     // light leaking from the crack grows with effort
     if(g.phase==='idle'&&g.prog>0.08&&Math.random()<g.prog*1.4){
@@ -1326,9 +1355,9 @@ SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
       parts.push({x:P[0]/cw+rnd(-8,8),y:P[1]/ch,vx:rnd(-2,2),vy:-rnd(8,18),ph:0,life:rnd(0.6,1.4),max:1.4,g:Math.random()<0.4?H_:gi('|'),m:Math.random()<0.5?6:2,z:60,grav:0,sway:0,amb:false,lvl:15});
     }
   },
-  tap(){giftPoke(0.2);if(gift.phase==='done')burst(W*0.67,H*0.4,40,[5,2],8,12,2)},
+  tap(x,y){giftPoke(0.2);if(gift.phase!=='done')return;if(eggHit(x,y))eggTap();else burst(x,y,40,[5,2],8,12,2)},
   move(x,y,dx,dy,dtm){if(gift.phase!=='idle')return;const d=Math.hypot(dx,dy);if(d>3){gift.prog=clamp(gift.prog+d*0.0007,0,1.05);gift.kick=Math.max(gift.kick,clamp(d/40,0,1))}},
-  shake(v){giftPoke(0.42*(0.6+v))}
+  shake(v){giftPoke(0.42*(0.6+v));if(gift.eggT>1.4&&gift.eggK<0.2)eggTap()}
 };
 
 
@@ -1709,7 +1738,10 @@ function askNow(){
     el.className='ask';el.querySelector('#y1').onclick=yay;el.querySelector('#y2').onclick=yay;
     const nb=el.querySelector('#nb');
     const dodge=e=>{if(e&&e.preventDefault)e.preventDefault();nb.style.position='fixed';nb.style.zIndex=7;
-      const w=nb.offsetWidth||60,h=nb.offsetHeight||34;nb.style.left=rnd(12,Math.max(14,W-w-12))+'px';nb.style.top=rnd(H*0.12,Math.max(H*0.2,H-h-80))+'px';chime((Math.random()*5)|0,0.04)};
+      const w=nb.offsetWidth||60,h=nb.offsetHeight||34,keep=['#y1','#y2'].map(q=>el.querySelector(q).getBoundingClientRect());let x,y,n=0;
+      do{x=rnd(12,Math.max(14,W-w-12));y=rnd(H*0.12,Math.max(H*0.2,H-h-80))}                         // anywhere, but never on top of a "yes"
+      while(++n<80&&keep.some(r=>x<r.right+10&&x+w>r.left-10&&y<r.bottom+10&&y+h>r.top-10));
+      nb.style.left=x+'px';nb.style.top=y+'px';chime((Math.random()*5)|0,0.04)};
     nb.addEventListener('mouseenter',dodge);nb.addEventListener('touchstart',dodge,{passive:false});nb.addEventListener('click',dodge);
   });
 }
@@ -2158,7 +2190,7 @@ if(q.get('scene')){
   const s=q.get('scene');st.unlockAll=true;
   if(s==='rose'){goTo('rose',true);st.timers.forEach(clearTimeout);st.timers=[];st.bloom=+(q.get('bloom')||1);if(q.get('hold'))st.bloomOn=false;wi=+(q.get('wish')||0);dotsEl.style.display='';$('#head').classList.add('show');typeWish(wi)}
   else{goTo(s,true);if(s!=='ps'&&s!=='letter')$('#head').classList.add('show');
-    if(s==='gift'){$('#head').classList.remove('show');const pg=+(q.get('prog')||0);gift.prog=pg;if(q.get('open'))later(()=>{giftPop();gift.t=+q.get('open')},60)}
+    if(s==='gift'){$('#head').classList.remove('show');const pg=+(q.get('prog')||0);gift.prog=pg;if(q.get('open'))later(()=>{giftPop();gift.t=+q.get('open');if(q.get('egg'))later(()=>{gift.phase='done';eggOut();gift.eggT=1.4},200)},60)}
     if(s==='tree')st.grow=1.3;
     if(s==='ps'){st.timers.forEach(clearTimeout);st.timers=[];const sg_=q.get('stage')||'laces';
       if(q.get('tied')){later(()=>{LCE.ropes.forEach((r,i)=>lacesPin(i))},400)}
