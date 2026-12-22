@@ -327,10 +327,11 @@ const CONFIG = {
   candles: 19,
   // MUSIC — an original score is written in code and always plays. Any chapter can ALSO be given a real song:
   // put the mp3 in /music and it takes over that chapter (the score fades out, the song fades in).
-  // chapter: { src, title, artist, start: seconds to begin at, volume: 0..1 }. Chapters: gift rose cake sky stars tree letter ps
+  // chapter: { src, title, artist, start: seconds to begin at, volume: 0..1 }. Chapters: gift rose cake sky stars tree letter ps, or all
   tracks: {
-    letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 1 },
-    ps:     { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 1 }      // same song, so it just carries on
+    all:    { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 1 },   // plays from the first tap, under every chapter…
+    letter: { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'new west', volume: 1 },   // …until this one takes over
+    ps:     { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'new west', volume: 1 }    // same song, so it just carries on
   },
   voice: 'music/voice.mp3',                  // optional: a voice note from you, offered at the end of the letter
   gift: {
@@ -1122,16 +1123,18 @@ function applyMix(){if(!ac)return;mix.gain.cancelScheduledValues(ac.currentTime)
 /* Real songs. CONFIG.tracks maps a chapter to { src, title, artist, start?, volume? }.
    Two chapters in a row with the same src share one player, so the song simply carries on.
    On a web server the song runs through WebAudio, because iPhones ignore <audio>.volume and would never fade. */
-const tracks={},bySrc={};let trackCur=null;
+const tracks={},bySrc={};let trackCur=null,swapT=null;
+const trackFor=n=>{const o=tracks[n],a=tracks.all;return o&&o.ok?o:a&&a.ok?a:null};           // a chapter's own song, else the one that plays all along
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};    // iPhone: play even when the ring switch is on silent
 const trackVol=o=>clamp((o.T.volume==null?0.85:o.T.volume)*duckV,0,1);
+function ready(o){o.ok=true;if(musicOn&&trackFor(st.scene)===o&&trackCur!==o)musicFor(st.scene,true)}
 function loadTracks(){
   for(const sc in (CONFIG.tracks||{})){const T=CONFIG.tracks[sc];if(!T||!T.src)continue;
     if(bySrc[T.src]){tracks[sc]=bySrc[T.src];continue}
     const el=new Audio(),o={el,ok:false,T,gain:null},from=T.start||0;
     el.loop=!from;el.preload='auto';el.volume=0;
-    el.addEventListener('canplaythrough',()=>{if(o.ok)return;o.ok=true;if(musicOn&&tracks[st.scene]===o&&trackCur!==o)musicFor(st.scene,true)});   // arrived late: slip in now
-    el.addEventListener('error',()=>{o.ok=false});
+    el.addEventListener('canplaythrough',()=>{if(o.ok)return;ready(o)});   // arrived late: slip in now
+    el.addEventListener('error',()=>{o.ok=false;o.bad=true;if(ac&&musicOn&&!trackCur&&!scoreLvl){scoreLvl=1;applyMix()}});
     if(from){el.addEventListener('loadedmetadata',()=>{el.currentTime=from});el.addEventListener('ended',()=>{el.currentTime=from;el.play().catch(()=>{})})}
     el.src=T.src;tracks[sc]=bySrc[T.src]=o}
 }
@@ -1153,21 +1156,25 @@ function hb(){   // a music box hums “Happy Birthday” under the cake
   [[67,0],[67,.75],[69,1],[67,2],[72,3],[71,4]].forEach(([m,o])=>voice(M2F(m),t0+o*b,Object.assign({},PRE.box,{v:.085,d:2.4})));
 }
 function musicFor(name,late){
-  if(!ac)return;const o=tracks[name];
+  if(!ac)return;const o=trackFor(name);clearTimeout(swapT);
   if(!late){sty=STY[name]||sty;stepN=0;nextT=Math.max(nextT,ac.currentTime+0.15)}
   const use=!!(o&&o.ok&&musicOn);
   if(name==='cake'&&!late&&!use)hb();
-  for(const k in bySrc){const x=bySrc[k];if((x!==o||!use)&&!x.el.paused)fadeTrack(x,0,2.5)}
-  if(use){const fresh=trackCur!==o;if(fresh||o.el.paused){if(trackCur!==o)try{o.el.currentTime=o.T.start||0}catch(e){}o.el.play().catch(()=>{})}
-    trackCur=o;fadeTrack(o,trackVol(o),fresh?0.1:2.5);scoreLvl=0;$('#track').textContent=[o.T.title,o.T.artist].filter(Boolean).join(' · ')||'a song, for you'}
-  else{scoreLvl=1;trackCur=null;$('#track').textContent=SCORE_LABEL}
+  let busy=false;for(const k in bySrc){const x=bySrc[k];if((x!==o||!use)&&!x.el.paused){if(x===trackCur)busy=true;fadeTrack(x,0,use?1.6:2.5)}}
+  if(use){
+    const fresh=trackCur!==o,go=()=>{if(fresh)try{o.el.currentTime=o.T.start||0}catch(e){}
+      clearTimeout(o._p);if(fresh||o.el.paused)o.el.play().catch(()=>{});fadeTrack(o,trackVol(o),fresh?0.1:2.5)};
+    trackCur=o;scoreLvl=0;$('#track').textContent=[o.T.title,o.T.artist].filter(Boolean).join(' · ')||'a song, for you';
+    if(fresh&&busy)swapT=setTimeout(()=>{if(musicOn&&trackCur===o)go()},1700);else go();          // one song leaves before the next begins
+  }else{scoreLvl=1;trackCur=null;$('#track').textContent=SCORE_LABEL;
+    const w=tracks[name]||tracks.all;if(w&&!w.bad&&!w.late){scoreLvl=0;swapT=setTimeout(()=>{w.late=true;if(!trackCur){scoreLvl=1;applyMix()}},6000)}}   // still loading: wait a moment before the score fills in
   applyMix();
 }
 function duck(on){duckV=on?0.18:1;applyMix();if(trackCur&&musicOn)fadeTrack(trackCur,trackVol(trackCur),0.6)}
 function startMusic(){
   try{
     ensureAC();session('playback');musicOn=true;loadTracksOnce();wireTracks();
-    for(const k in bySrc){const o=bySrc[k];o.el.play().then(()=>{if(trackCur!==o){o.el.pause();try{o.el.currentTime=o.T.start||0}catch(e){}}}).catch(()=>{})}   // unlock on this tap (iOS)
+    for(const k in bySrc){const o=bySrc[k];o.el.play().then(()=>{if(!o.ok)ready(o);if(trackCur!==o){o.el.pause();try{o.el.currentTime=o.T.start||0}catch(e){}}}).catch(()=>{})}   // unlock on this tap (iOS)
     sty=STY[st.scene]||STY.gift;stepN=0;nextT=ac.currentTime+0.25;sched();schedT=setInterval(sched,120);
     musicFor(st.scene);
   }catch(e){musicOn=false}
@@ -1176,7 +1183,7 @@ let _tl=false;function loadTracksOnce(){if(!_tl){_tl=true;loadTracks()}}
 function toggleMusic(){
   if(!ac){startMusic();return}
   musicOn=!musicOn;applyMix();
-  if(musicOn)musicFor(st.scene,true);else if(trackCur)fadeTrack(trackCur,0,0.6);
+  if(musicOn)musicFor(st.scene,true);else{clearTimeout(swapT);for(const k in bySrc)if(!bySrc[k].el.paused)fadeTrack(bySrc[k],0,0.6)}
 }
 $('#music').addEventListener('click',toggleMusic);
 const EQ=['▂▅▃','▃▂▅','▅▃▂','▂▃▅','▃▅▂'];let eqi=0;
