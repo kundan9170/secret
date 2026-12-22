@@ -104,12 +104,20 @@
   .lw.st{transition:opacity 1s ease;max-width:min(300px,78vw);padding:6px 18px 8px;background:radial-gradient(closest-side,rgba(6,8,32,.88) 45%,rgba(6,8,32,0) 100%)}
   .lw.fl{transition:opacity .9s ease,transform 1.6s cubic-bezier(.2,.7,.3,1);font-size:clamp(17px,2.6vh,22px);color:#fff1f5;white-space:normal;width:max-content;max-width:min(300px,80vw);text-align:center;line-height:1.2;padding:8px 22px 10px;background:radial-gradient(closest-side,rgba(12,3,14,.85) 40%,rgba(12,3,14,0) 100%)}
   .sw{display:flex;gap:9px;justify-content:center;flex-wrap:nowrap}
-  .sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%);cursor:pointer;padding:0;transition:transform .25s,box-shadow .25s,border-color .25s;position:relative}
+  .sw button{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:radial-gradient(circle at 35% 30%,#fff,var(--c) 45%);cursor:pointer;padding:0;transition:transform .5s,box-shadow .25s,border-color .25s,opacity .45s,width .6s .25s,margin .6s .25s;position:relative}
   .sw button::after{content:"";position:absolute;inset:-9px -4px}
+  .sw button.bye{opacity:0;transform:scale(.2);width:0;margin-left:-9px;border-width:0;pointer-events:none}
   .sw button.on{transform:scale(1.25);border-color:#fff;box-shadow:0 0 18px var(--c)}
   .lw.wr{max-width:min(250px,56vw);padding:5px 16px 7px;border-radius:18px;background:radial-gradient(closest-side,rgba(8,6,28,.82) 40%,rgba(8,6,28,0) 100%)}
   @media (max-width:1060px){#scenes button span{display:none}#scenes button.on span{display:inline}}
   #labels{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+  .lw.wr.big{font-size:clamp(19px,3vh,27px);color:#fff}
+  #tapme{position:absolute;top:30%;transform:translate(-50%,-50%);opacity:0;transition:opacity .7s;text-align:center;font:700 12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:#ffe3a3;text-shadow:0 0 12px rgba(255,190,80,.8),0 1px 5px #000}
+  #tapme.go{opacity:1}
+  #tapme i{display:block;width:22px;height:22px;margin:0 auto 26px;border-radius:50%;background:radial-gradient(circle,#fff 0 28%,rgba(255,227,163,.75) 45%,rgba(255,227,163,0) 72%);position:relative}
+  #tapme i::before,#tapme i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,227,163,.9);animation:tapme 2s ease-out infinite}
+  #tapme i::after{animation-delay:1s}
+  @keyframes tapme{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.1);opacity:0}}
   .lw{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-weight:500;font-size:clamp(14px,2.2vh,19px);color:#ffe3a3;
       text-shadow:0 0 12px rgba(255,190,80,.7),0 1px 5px #000,0 0 14px rgba(0,0,0,.9);will-change:transform,opacity}
   #tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto}
@@ -309,7 +317,7 @@
     <p class="gate-k">a little something, for your nineteenth</p>
     <button id="begin" class="btn">[ tap to begin ♥ ]</button>
     <button id="resume" class="btn sm" hidden></button>
-    <p class="gate-s">best with sound on</p>
+    <p class="gate-s">sound on · touch anywhere for a tune</p>
   </div>
 </div>
 
@@ -365,18 +373,29 @@ const CONFIG = {
   },
   sky: {
     intro: 'A wish this big needs somewhere to go.',
-    how: 'Write yours and I will add mine. Or just tap the sky.',
-    first: 'Look at it go. Send up as many as you like.',
-    three: 'Every one of them is carrying something good your way. ✦',
+    how: 'Tap the sky, {name}. Every lantern you let go is carrying one of my wishes for you.',
+    first: 'That was one of mine. There are plenty more up there, so keep tapping.',
+    three: 'Keep going. I saved the big ones for last. ✦',
+    all: 'That was the last one. It is also the one I meant the most. ♥',
+    tapHere: 'tap the sky',
     cta: '[ watch them become stars → ]'
   },
-  hopes: [                                   // chapter IV · what I wish for you (lanterns you tap carry these)
-    'never make yourself smaller to fit a room',
+  hopes: [                                   // chapter IV · what I wish for you: one per tap, in this order
+    '“Doctor” in front of your name, and me telling absolutely everyone',
+    'a table at every good restaurant on your list',
+    'the whole world, one passport stamp at a time',
     'a year softer on you than the last',
-    'every dream you keep quiet, get loud',
+    'exams that are kind, and sleep that is long',
+    'one of everything on the menu, and you stealing from my plate',
+    'the window seat, always. I will take the middle',
     'laugh until you forget what was funny',
+    'a white coat with your name on it, and me as your most dramatic patient',
+    'mountains, beaches, and tiny cafés in cities we cannot pronounce',
+    'never make yourself smaller to fit a room',
+    'every dream you keep quiet, get loud',
+    'ice cream first, whenever the day has been long',
     'always know where home is. I’ll keep the light on',
-    'ice cream first, whenever the day has been long'
+    'and one more, for someday: marry\u00a0me\u00a0♥'
   ],
   stars: {
     intro: 'Starlight is old news by the time it reaches us. I like to think what I felt early on is still arriving.',
@@ -391,6 +410,10 @@ const CONFIG = {
     'the trampoline park, where you fell more than you jumped',
     'lunch, then VR: another world, same favourite person',
     'badminton in the evening light',
+    'the day you almost beat me at bowling. almost',
+    'the day we went shopping for my clothes',
+    'It Takes Two, played the only way it can be: together',
+    '“aapko pata hai na, Tukaram Munde ke baare mein?” 🤣 and then we ate for free',
     'the ramen you dropped, and the one I made you right after',
     'every shoelace I have ever tied for you',
     'evening walks, ice cream in one hand, pani puri in the other'
@@ -402,7 +425,15 @@ const CONFIG = {
     'I promise to stay tall enough for the top shelf, and humble enough to tie your shoelaces.',
     'And I promise to choose you on the boring days too. Those are the ones I like best.'
   ],
-  petals: ['he loves me', 'he loves me a lot', 'he loves me, no nots', 'he still loves me', 'he loves me on Mondays too', 'he loves you, babyy. stop checking'],   // the rose: one for every petal pulled
+  petals: [                                  // the rose: one for every petal pulled. The first three and the last keep their place, the rest are shuffled
+    'he loves me', 'he loves me a lot', 'he loves me, no nots',
+    'he still loves me', 'he loves me on Mondays too', 'he loves my voice', 'he loves me more than ramen', 'he loves me, even mid-argument',
+    'he loves me and my hundred open tabs', 'he loves me, undone laces and all', 'he loves me to the trampoline and back', 'he loves me. ask Coco',
+    'he loves me in all 3.14159 ways', 'he loves me with extra pani puri', 'he loves the bindi. he really loves the bindi', 'he loves me at my sleepiest',
+    'he loves me a little more than one petal ago', 'he loves me. this flower is not even trying to be subtle', 'he loves me, even when I win at badminton',
+    'he loves me on bad hair days', 'he loves me today, and has plans for tomorrow', 'he loves me. the other petals agree', 'he loves me from the first comment to this one',
+    'he loves you, {name}. you can stop checking now'
+  ],
   colour: {                                  // the rose: she picks a colour, and the rest of the story keeps it
     ask: 'Last thing. What is your favourite colour? Tap it, and the rose will wear it.',
     got: '{c}. Of course. It looks even better on you.',
@@ -1048,7 +1079,7 @@ function goTo(s,instant){
     st.timers.forEach(clearTimeout);st.timers=[];clearInterval(typer);
     st.scene=s;document.body.dataset.s=s;view.rx=SC[s].rx!=null?SC[s].rx:0.4;parts.length=0;
     if(s==='letter'||pn==='letter'){resize();makeStars()}
-    musicFor(s);
+    if(s==='gift')giftReset();musicFor(s);
     if(s==='cake'||s==='sky'||s==='stars'||s==='tree')$('#head').classList.add('show');
     dotsEl.style.display='none';setTools('');setCTA('');wishEl.textContent='';
     $('#br').innerHTML=SC[s].hint||'';
@@ -1165,8 +1196,19 @@ function stepScore(t){
     if(mi>=0)voice(M2F(ch.m[mi]+mo.oct),t,Object.assign({},PRE[mo.inst],{v:PRE[mo.inst].v*1.3}))}
   if(S.tw&&Math.random()<S.tw)voice(M2F(PENT[(Math.random()*PENT.length)|0]+12),t+Math.random()*sp,Object.assign({},PRE.bell,{v:.03}));
 }
+// "Happy Birthday", as a small waltz for a music box. [beat, note, length]; then the chord under every bar
+const BDAY=[[0,74],[.75,74],[1,76],[2,74],[3,79],[4,78],[6,74],[6.75,74],[7,76],[8,74],[9,81],[10,79],[12,74],[12.75,74],[13,86],[14,83],[15,79],[16,78],[17,76],[18,84],[18.75,84],[19,83],[20,79],[21,81],[22,79]];
+const BDCH=[[43,59,62],[50,57,60],[50,57,60],[43,59,62],[43,59,62],[48,60,64],[50,57,60],[43,59,62],[43,59,62]];
+const TUNE={bday:true,bpm:96};
+const styFor=n=>n==='gift'&&gift.phase==='idle'?TUNE:STY[n];
+function stepTune(t){
+  const b=(stepN%108)/4,n=BDAY.find(q=>q[0]===b);
+  if(n)voice(M2F(n[1]),t,Object.assign({},PRE.box,{v:.105,d:2.2}));
+  if(b>=1&&(b-1)%1===0){const k=(b-1)%3,c=BDCH[((b-1)/3)|0];if(c){if(k===0)voice(M2F(c[0]),t,Object.assign({},PRE.bass,{v:.08}));else for(const m of [c[1],c[2]])voice(M2F(m+12),t,Object.assign({},PRE.box,{v:.024,d:1.3}))}}
+}
 function sched(){
   if(!ac||!sty)return;
+  if(sty.bday&&musicOn){while(nextT<ac.currentTime+0.5){stepTune(nextT);nextT+=60/sty.bpm/4;stepN++}return}
   if(!musicOn){nextT=ac.currentTime+0.2;return}
   while(nextT<ac.currentTime+0.5){stepScore(nextT);nextT+=60/sty.bpm/2;stepN++}
 }
@@ -1175,7 +1217,7 @@ function applyMix(){if(!ac)return;mix.gain.cancelScheduledValues(ac.currentTime)
    Two chapters in a row with the same src share one player, so the song simply carries on.
    On a web server the song runs through WebAudio, because iPhones ignore <audio>.volume and would never fade. */
 const tracks={},bySrc={};let trackCur=null,swapT=null;
-const trackFor=n=>{const o=tracks[n],a=tracks.all;return o&&o.ok?o:a&&a.ok?a:null};           // a chapter's own song, else the one that plays all along
+const trackFor=n=>{if(n==='gift'&&gift.phase==='idle')return null;const o=tracks[n],a=tracks.all;return o&&o.ok?o:a&&a.ok?a:null};           // a chapter's own song, else the one that plays all along
 const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};    // iPhone: play even when the ring switch is on silent
 const trackVol=o=>clamp((o.T.volume==null?0.85:o.T.volume)*duckV,0,1);
 function ready(o){o.ok=true;if(musicOn&&trackFor(st.scene)===o&&trackCur!==o)musicFor(st.scene,true)}
@@ -1208,7 +1250,7 @@ function hb(){   // a music box hums “Happy Birthday” under the cake
 }
 function musicFor(name,late){
   if(!ac)return;const o=trackFor(name);clearTimeout(swapT);
-  if(!late){sty=STY[name]||sty;stepN=0;nextT=Math.max(nextT,ac.currentTime+0.15)}
+  if(!late){sty=styFor(name)||sty;stepN=0;nextT=Math.max(nextT,ac.currentTime+0.15)}
   const use=!!(o&&o.ok&&musicOn);
   if(name==='cake'&&!late&&!use)hb();
   let busy=false;for(const k in bySrc){const x=bySrc[k];if((x!==o||!use)&&!x.el.paused){if(x===trackCur)busy=true;fadeTrack(x,0,use?1.6:2.5)}}
@@ -1217,16 +1259,16 @@ function musicFor(name,late){
       clearTimeout(o._p);if(fresh||o.el.paused)o.el.play().catch(()=>{});fadeTrack(o,trackVol(o),fresh?0.1:2.5)};
     trackCur=o;scoreLvl=0;$('#track').textContent=[o.T.title,o.T.artist].filter(Boolean).join(' · ')||'a song, for you';
     if(fresh&&busy)swapT=setTimeout(()=>{if(musicOn&&trackCur===o)go()},1700);else go();          // one song leaves before the next begins
-  }else{scoreLvl=1;trackCur=null;$('#track').textContent=SCORE_LABEL;
-    const w=tracks[name]||tracks.all;if(w&&!w.bad&&!w.late){scoreLvl=0;swapT=setTimeout(()=>{w.late=true;if(!trackCur){scoreLvl=1;applyMix()}},6000)}}   // still loading: wait a moment before the score fills in
+  }else{scoreLvl=1;trackCur=null;const tune=name==='gift'&&gift.phase==='idle';$('#track').textContent=tune?'happy birthday, on a music box':SCORE_LABEL;
+    const w=tune?null:tracks[name]||tracks.all;if(w&&!w.bad&&!w.late){scoreLvl=0;swapT=setTimeout(()=>{w.late=true;if(!trackCur){scoreLvl=1;applyMix()}},6000)}}   // still loading: wait a moment before the score fills in
   applyMix();
 }
 function duck(on){duckV=on?0.18:1;applyMix();if(trackCur&&musicOn)fadeTrack(trackCur,trackVol(trackCur),0.6)}
 function startMusic(){
   try{
-    ensureAC();session('playback');musicOn=true;loadTracksOnce();wireTracks();
+    if(schedT)return;ensureAC();session('playback');musicOn=true;loadTracksOnce();wireTracks();
     for(const k in bySrc){const o=bySrc[k];o.el.play().then(()=>{if(!o.ok)ready(o);if(trackCur!==o){o.el.pause();try{o.el.currentTime=o.T.start||0}catch(e){}}}).catch(()=>{})}   // unlock on this tap (iOS)
-    sty=STY[st.scene]||STY.gift;stepN=0;nextT=ac.currentTime+0.25;sched();schedT=setInterval(sched,120);
+    sty=styFor(st.scene)||STY.gift;stepN=0;nextT=ac.currentTime+0.25;sched();schedT=setInterval(sched,120);
     musicFor(st.scene);
   }catch(e){musicOn=false}
 }
@@ -1355,7 +1397,7 @@ function eggTap(){
 function giftReset(){gift.prog=0;gift.kick=0;gift.phase='idle';gift.t=0;gift.shown=-1;gift.eggT=-1;gift.eggK=0;gift.eggN=0}
 function giftPoke(a){if(gift.phase!=='idle')return;gift.prog=clamp(gift.prog+a,0,1.05);gift.kick=1;buzz(14);chime((gift.prog*8)|0,0.05)}
 function giftPop(){
-  gift.phase='pop';gift.t=0;gift.prog=1;puff();sparkle();st.pulse=1;
+  gift.phase='pop';gift.t=0;gift.prog=1;if(ac)later(()=>{if(st.scene==='gift'){sty=STY.gift;stepN=0;musicFor('gift',true)}},900);puff();sparkle();st.pulse=1;
   const P=[0,0,0];proj(0,1.1,0,P);burst(P[0],P[1],140,[6,2,5,0],10,20,2.4);
   say('');setTools('');
   later(()=>{gift.phase='done';
@@ -1425,7 +1467,12 @@ SC.gift={rx:0.34,amb:0,rotate:false,hint:'tap it · rattle it · shake it',
 /* ======================================================================
    CHAPTER II · THE ROSE
    ====================================================================== */
-let petalN=0;
+let petalN=0,petalBag=null;
+function petalWord(){
+  const L=CONFIG.petals,n=petalN++%L.length;
+  if(!n||!petalBag){petalBag=L.slice(3,-1);for(let i=petalBag.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[petalBag[i],petalBag[j]]=[petalBag[j],petalBag[i]]}petalBag=[...L.slice(0,3),...petalBag,L[L.length-1]]}
+  return petalBag[n].replace('{name}',CONFIG.name);
+}
 function floatWord(x,y,text,ms){               // a few words that drift up from a touch
   const el=document.createElement('div');el.className='lw fl';el.textContent=text;el.style.opacity=0;labelsEl.appendChild(el);
   const w=el.offsetWidth,lx=clamp(x,Math.min(w/2+10,W/2),Math.max(W-w/2-10,W/2)),set=(yy,o)=>{el.style.transform='translate('+lx+'px,'+yy+'px) translate(-50%,0)';el.style.opacity=o};
@@ -1434,12 +1481,15 @@ function floatWord(x,y,text,ms){               // a few words that drift up from
 function pullPetal(x,y){
   const cx=x/cw,cy=y/ch;buzz(10);chime(petalN%8,0.06);st.pulse=Math.max(st.pulse,0.6);
   for(let i=0;i<26;i++)parts.push({x:cx+rnd(-3,3),y:cy+rnd(-1.5,1.5),vx:rnd(-9,9),vy:rnd(-5,3),ph:rnd(0,TAU),life:rnd(1.6,3),max:3,g:[TILDE,gi('('),gi(')'),TICK,H_][(Math.random()*5)|0],m:Math.random()<0.7?14:15,z:60,grav:7,sway:7,amb:false,lvl:15});
-  floatWord(x,y,CONFIG.petals[petalN++%CONFIG.petals.length]);
+  floatWord(x,y,petalWord());
+}
+function logColour(i){                          // kept in her browser with the date, and printed on the card she saves
+  try{const L=JSON.parse(localStorage.getItem('nineteen.colourLog')||'[]');L.push({colour:HER[i][0],at:new Date().toISOString()});localStorage.setItem('nineteen.colourLog',JSON.stringify(L.slice(-20)))}catch(e){}
 }
 function askColour(){
   dotsEl.style.display='none';say(CONFIG.colour.ask);setCTA('');
   setTools('<div class="sw">'+HER.map((c,i)=>'<button data-i="'+i+'" aria-label="'+c[0]+'" style="--c:'+(i===1?'#f0305a':hsl(c[1],i===7?.3:.95*c[2],i===7?.95:.78))+'"></button>').join('')+'</div>',el=>{
-    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;setHer(i,!PREVIEW);el.querySelectorAll('button').forEach(q=>q.classList.toggle('on',q===b));
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(el.dataset.picked)return;el.dataset.picked=1;const i=+b.dataset.i;setHer(i,!PREVIEW);if(!PREVIEW)logColour(i);el.querySelectorAll('button').forEach(q=>q.classList.add(q===b?'on':'bye'));
       sparkle();st.pulse=1;burst(view.cx,view.cy,90,[14,15],10,17,2.4);say(CONFIG.colour.got.replace('{c}',HER[i][0]));setCTA('[ let it shine ✦ ]',roseNext)})});
   later(()=>{if(!ctaFn)setCTA('[ let it shine ✦ ]',roseNext)},14000);      // she may also just skip it
 }
@@ -1559,7 +1609,7 @@ const SPR=(()=>{const mk=rows=>{const out=[];rows.forEach((r,y)=>[...r].forEach(
    XL:mk(["      ^^      ","    .-##-.    ","   /######\\   ","  /########\\  "," |##########| "," |@@@@@@@@@@| "," |@@@@@@@@@@| "," |##########| ","  \\########/  ","   \\######/   ","    '-vv-'    ","      ''      "]),
    M:mk(["  .^^.  "," /####\\ ","|@@@@@@|"," \\####/ ","  '--'  "]),
    S:mk([" .. ","(@@)"," '' "])}})();
-const sky={l:[],released:0,n:0,wind:0,nextAmb:0,sent:[]};
+const sky={l:[],hi:0,released:0,n:0,wind:0,nextAmb:0,sent:[]};
 const skyFloor=()=>isWide()?ROWS*0.9:Math.min(ROWS*0.72,H*(H<700?0.52:0.57)/ch);   // where lanterns appear: above the words on a phone
 function releaseLantern(xc,wish,d0,quiet){
   const L={x:xc,y:skyFloor(),vy:-rnd(2.2,3.2),ph:rnd(0,TAU),s:d0||1,d:d0||1,fade:1,el:null,wish:null,m:[6,10,14,6,8,12][(Math.random()*6)|0]};
@@ -1568,34 +1618,36 @@ function releaseLantern(xc,wish,d0,quiet){
 }
 function skyWish(text){
   const xr=isWide()?[COLS*0.4,COLS*0.95]:[COLS*0.12,COLS*0.88];
-  const t=(text||'').trim()||CONFIG.hopes[sky.released%CONFIG.hopes.length];
-  return t;
+  const own=(text||'').trim();if(own)return own;
+  return CONFIG.hopes[sky.hi++%CONFIG.hopes.length];
 }
-function freeX(x,lo,hi){   // a new wish label should not land on top of one that is still near the launch point
-  const near=sky.l.filter(L=>L.el&&Math.abs(L.y-skyFloor())<ROWS*0.16);if(!near.length)return x;
-  const gap=(Math.min(250,W*0.56)+14)/cw;let best=x,bs=-1;
-  for(let i=0;i<9;i++){const c=i?clamp(x+(i%2?1:-1)*Math.ceil(i/2)*gap*0.55,lo,hi):x,sc=Math.min(...near.map(L=>Math.abs(L.x-c)));
-    if(sc>=gap)return c;if(sc>bs){bs=sc;best=c}}
-  return best;
-}
-function userRelease(xc,text){
-  const xr=isWide()?[COLS*0.38,COLS*0.96]:[COLS*0.1,COLS*0.9];
-  const wt=skyWish(text),near=sky.l.filter(L=>L.el&&Math.abs(L.y-skyFloor())<ROWS*0.16);
-  const NL_=releaseLantern(freeX(clamp(xc,xr[0],xr[1]),xr[0],xr[1]),wt);if(her>=0)NL_.m=14;
-  if(near.length){const q=near.reduce((a,b)=>b.y>a.y?b:a);NL_.vy=q.vy;NL_.y=Math.max(NL_.y,q.y+ROWS*0.075)}   // follow the last one up, so the two wishes never sit on top of each other
+function hopeCount(){const el=$('#hopeN');if(!el)return;const M=CONFIG.hopes.length,n=Math.min(sky.hi,M);
+  el.textContent=n<M?'✦ '+n+' of '+M+' of my wishes found':'✦ all '+M+' of my wishes found ♥'}
+function skyNext(force){if(sky.open||(sky.released<3&&!force))return;sky.open=true;if(sky.hi<CONFIG.hopes.length&&!force)say(CONFIG.sky.three);setCTA(CONFIG.sky.cta,()=>goTo('stars'))}
+function userRelease(xc,yc,text){
+  const xr=isWide()?[COLS*0.38,COLS*0.96]:[COLS*0.1,COLS*0.9],own=(text||'').trim(),now=performance.now();
+  xc=clamp(xc,xr[0],xr[1]);yc=clamp(yc,ROWS*(isWide()?0.2:0.24),skyFloor()-ROWS*0.09);
+  if(!own&&now-sky.last<1300){const L=releaseLantern(xc,null,0.9);L.y=yc;sky.released++;skyNext();return}          // tapping fast: more lanterns, but one wish at a time so each can be read
+  sky.last=now;
+  const wt=skyWish(text),NL_=releaseLantern(xc,wt,1.3);NL_.y=yc;if(her>=0)NL_.m=14;           // it opens right where she touched
+  const old=sky.l.filter(L=>L.el&&L!==NL_&&!L.out);old.forEach((L,i)=>{if(i<old.length-1||Math.abs(L.y-yc)<ROWS*0.2)L.out=1});   // earlier wishes make room
   sky.sent.push(wt);sky.released++;
-  if(sky.released===1)say(CONFIG.sky.first);
-  if(sky.released===3){say(CONFIG.sky.three);setCTA(CONFIG.sky.cta,()=>goTo('stars'))}
+  const cue=$('#tapme');if(cue){cue.style.opacity=0;setTimeout(()=>cue.remove(),700)}
+  const M=CONFIG.hopes.length,mine=!(text||'').trim();hopeCount();
+  if(mine&&sky.hi===M){NL_.el.classList.add('big');later(()=>{if(st.scene==='sky'){sparkle();fireworks();say(CONFIG.sky.all)}},3400)}
+  else if(sky.released===1&&mine)say(CONFIG.sky.first);
+  skyNext();
 }
 SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
   enter(){
-    sky.l=[];sky.released=0;sky.n=0;sky.nextAmb=0;labelsEl.innerHTML='';
+    sky.l=[];sky.released=0;sky.open=false;later(()=>{if(st.scene==='sky')skyNext(true)},40000);sky.last=0;sky.hi=0;sky.n=0;sky.nextAmb=0;labelsEl.innerHTML='';
     const xr=isWide()?[COLS*0.4,COLS*0.97]:[COLS*0.08,COLS*0.92];
     for(let i=0;i<9;i++){const L=releaseLantern(rnd(xr[0],xr[1]),null,1,true);L.y=rnd(ROWS*0.12,skyFloor())}
     sayTwo(CONFIG.sky.intro,CONFIG.sky.how);
-    setTools('<form id="wf"><input id="wishIn" maxlength="46" placeholder="write a wish…" autocomplete="off"><button class="btn sm" type="submit">[ release ✦ ]</button></form>',el=>{
+    {const c=document.createElement('div');c.id='tapme';c.innerHTML='<i></i><span>'+CONFIG.sky.tapHere+'</span>';c.style.left=(isWide()?67:50)+'%';labelsEl.appendChild(c);later(()=>{c.classList.add('go')},3600)}
+    setTools('<span class="st" id="hopeN"></span><form id="wf"><input id="wishIn" maxlength="46" placeholder="or write your own…" autocomplete="off"><button class="btn sm" type="submit">[ release ✦ ]</button></form>',el=>{
       el.querySelector('#wf').onsubmit=e=>{e.preventDefault();const i=el.querySelector('#wishIn');
-        userRelease(rnd(isWide()?COLS*0.5:COLS*0.3,isWide()?COLS*0.85:COLS*0.7),i.value);i.value=''}});
+        userRelease(rnd(isWide()?COLS*0.5:COLS*0.3,isWide()?COLS*0.85:COLS*0.7),ROWS*0.42,i.value);i.value=''}});hopeCount();
   },
   leave(){labelsEl.innerHTML='';sky.l=[]},
   render(time,dt){
@@ -1618,10 +1670,11 @@ SC.sky={rx:0.3,amb:0,rotate:false,hint:'tap the sky · shake for a swarm',
         put(ix,iy,19,L.m,2+Math.round((1-dd)*3*br),1)}
       SOL=1;for(const q of spr.c)put(x0+q.x,y0+q.y,20+d,q.w>=1?12:L.m,clamp(Math.round((q.w>=1?0.8:q.w*0.82)*15*br*fl),1,13),q.g);SOL=0;
       if(L.el){if(!L.lw)L.lw=L.el.offsetWidth||120;const hw=L.lw/2+10,lx=clamp(L.x*cw,Math.min(hw,W/2),Math.max(W-hw,W/2));
-        L.el.style.transform='translate('+lx+'px,'+((L.y+spr.h/2+1)*ch)+'px) translate(-50%,0)';L.el.style.opacity=clamp((L.y/ROWS-0.12)/0.35,0,1)*clamp((flo-L.y)/(ROWS*0.06),0,1)*0.95}
+        L.el.style.transform='translate('+lx+'px,'+((L.y+spr.h/2+1)*ch)+'px) translate(-50%,0)';L.age=(L.age||0)+dt;if(L.out)L.out=Math.max(0.001,L.out-dt*1.6);
+        L.el.style.opacity=Math.min(1,L.age*3)*clamp((L.y/ROWS-0.1)/0.08,0,1)*(L.out||1)*0.97}
     }
   },
-  tap(x,y){userRelease(x/cw,'')},
+  tap(x,y){userRelease(x/cw,y/ch,'')},
   shake(){for(let i=0;i<14;i++)later(()=>{if(st.scene==='sky'){const xr=isWide()?[COLS*0.4,COLS*0.97]:[COLS*0.08,COLS*0.92];
     const L=releaseLantern(rnd(xr[0],xr[1]),null,0.85,true);L.vy=-rnd(2,3.6);if(i%3===0)chime(i)}},i*110)}
 };
@@ -1757,7 +1810,7 @@ SC.tree={rx:0.14,amb:70,hint:'hold to water it<br>shake for blossoms',
 /* ======================================================================
    CHAPTER VII · THE LETTER — the blossoms gather into her, and he asks again
    ====================================================================== */
-const LT={cells:null,t:0,mx:-1,my:-1,mt:0,pulse:0,voice:null,voiceOk:false,asked:false};
+const LT={hearts:[],hx:-99,hy:-99,cells:null,t:0,mx:-1,my:-1,mt:0,pulse:0,voice:null,voiceOk:false,asked:false};
 const BINDI=[75,33],BINDI_AT=8.6;                 // where it sits in the portrait, and when it lands: last, after everything else
 let PB=null;
 function pbox(){   // the visible part of the portrait (the vignette leaves empty margins)
@@ -1771,6 +1824,11 @@ function letterFs(){
   const wide=isWide(),base=clamp(Math.min(W,H)/100,6,10);
   return clamp(Math.min(base,(wide?W*0.52:W*0.98)/(B.w*0.6),(wide?H*0.84:H*0.5)/(B.h*1.18)),3.2,10);
 }
+// a heart outline (points at size 1), and how far out a point sits compared with it: 1 = on the edge
+const HEART=Array.from({length:180},(_,i)=>{const t=i/180*TAU;return [Math.pow(Math.sin(t),3),-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)/16]});
+const HRAD=(()=>{const o=new Float32Array(128).fill(0);for(let i=0;i<4000;i++){const t=i/4000*TAU,x=Math.pow(Math.sin(t),3),y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)+2.5)/16,k=((Math.atan2(y,x)/TAU+1)%1*128)|0;o[k]=Math.max(o[k],Math.hypot(x,y))}for(let i=0;i<128;i++)if(!o[i])o[i]=o[(i+127)%128];return o})();
+const heartAt=(dx,dy)=>Math.hypot(dx,dy)/HRAD[((Math.atan2(dy,dx)/TAU+1)%1*128)|0];
+function heartWave(x,y,max,T){if(LT.hearts.length>7)LT.hearts.shift();LT.hearts.push({x:x/cw,y:y/ch,max,T,t:0,R:0.01,f:1})}
 function buildLetter(){
   const P=window.PORTRAIT;LT.cells=[];if(!P)return;
   const R=rng(7),petals=[TILDE,TICK,gi("'"),1];
@@ -1778,7 +1836,7 @@ function buildLetter(){
     const k=j*P.cols+i,chr=P.g[k];if(chr===' ')continue;const g=gi(chr);if(g<1)continue;
     const dx=(i-P.cols*0.5)/(P.cols*0.5),dy=(j-P.rows*0.42)/(P.rows*0.5),a=R()*TAU,rr=0.7+R()*1.1;
     LT.cells.push({i,j,g,l:parseInt(P.l[k],16),m:+P.m[k],f:petals[(R()*4)|0],fm:R()<0.6?5:2,
-      sx:Math.cos(a)*P.cols*rr*0.55,sy:Math.sin(a)*P.rows*rr*0.55,d:0.4+Math.hypot(dx,dy)*2.8+R()*1.8,ox:0,oy:0,vx:0,vy:0,ph:R()*TAU});
+      sx:Math.cos(a)*P.cols*rr*0.55,sy:Math.sin(a)*P.rows*rr*0.55,d:0.4+Math.hypot(dx,dy)*2.8+R()*1.8,ph:R()*TAU});
   }
 }
 function loadVoice(){
@@ -1822,7 +1880,7 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
   leave(){labelsEl.innerHTML='';LT.asked=false;if(LT.voice){LT.voice.pause();duck(false)}},
   render(time,dt){
     if(down&&performance.now()-down.t>420){          // a finger resting on her picture: his heart answers
-      LT.beat-=dt;if(LT.beat<=0){LT.beat=0.92;LT.pulse=1;thump(0);thump(0.24);buzz([28,190,38]);
+      LT.beat-=dt;if(LT.beat<=0){LT.beat=0.92;LT.pulse=1;heartWave(lastMove.x,lastMove.y,17,1.5);thump(0);thump(0.24);buzz([28,190,38]);
         parts.push({x:lastMove.x/cw,y:lastMove.y/ch-2,vx:rnd(-3,3),vy:-9,ph:rnd(0,TAU),life:1.8,max:1.8,g:H_,m:her>0?14:1,z:120,grav:-1,sway:3,amb:false,lvl:15});
         if(!LT.held){LT.held=true;later(()=>floatWord(W<720?W/2:view.cx,W<720&&H>W?H*0.61+54:H*0.9,CONFIG.heart,4200),900)}}
     }else LT.beat=0;
@@ -1830,23 +1888,24 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
     if(!P||!LT.cells)return;
     const B=pbox(),wide=isWide(),ox=Math.round((wide?COLS*0.68:COLS*0.5)-(B.i0+B.i1)/2),oy=wide?Math.round(ROWS*0.5-(B.j0+B.j1)/2):Math.round(Math.max(56,H*0.335-B.h*ch/2)/ch-B.j0),boost=0;
     const midI=(B.i0+B.i1)/2,midJ=(B.j0+B.j1)/2;
-    const cs=LT.cells,active=LT.mx>=0&&performance.now()-LT.mt<250,pl=(LT.pulse*4)|0;
+    const cs=LT.cells,HT=LT.hearts,pl=(LT.pulse*4)|0;
     for(let n=0;n<cs.length;n++){const c=cs[n],tt=LT.t-c.d;if(tt<0)continue;
       const e=tt>=2.4?1:tt/2.4,tx=ox+c.i,ty=oy+c.j;let x,y,g=c.g,l=c.l,m=c.m;
       if(e<1){                                           // a petal, spiralling in
         const k=ease(e),r=1-k,th=r*2.4,co=Math.cos(th),sn=Math.sin(th),sx=c.sx*r,sy=c.sy*r;
         x=tx+sx*co-sy*sn;y=ty+(sx*sn+sy*co)*0.5;g=c.f;m=c.fm;l=5+((k*10)|0);
       }else{
-        if(active){const px=(tx+c.ox-LT.mx)*0.55,py=ty+c.oy-LT.my,d2=px*px+py*py;
-          if(d2<110){const d=Math.sqrt(d2)+0.2,f=1-d/10.5;if(f>0){c.vx+=px/d*f*f*330*dt;c.vy+=py/d*f*f*170*dt}}}
-        c.vx+=(-c.ox*20-c.vx*4.5)*dt;c.vy+=(-c.oy*20-c.vy*4.5)*dt;c.ox+=c.vx*dt;c.oy+=c.vy*dt;
-        const sw=LT.pulse*0.022;x=tx+c.ox+(c.i-midI)*sw;y=ty+c.oy+(c.j-midJ)*sw;
+        const sw=LT.pulse*0.022;x=tx+(c.i-midI)*sw;y=ty+(c.j-midJ)*sw;
         l=Math.min(15,l+boost+((Math.max(0,1-(tt-2.4)*1.4)*5)|0)+pl);
         if(m===5||m===6||m===1)l=clamp(l+Math.round(Math.sin(time*1.7+c.ph)*1.2),2,15);
-        if(Math.abs(c.ox)+Math.abs(c.oy)>1.4)g=c.f;
+        for(const h of HT){const dx=(tx-h.x)*0.508,dy=ty-h.y,q=heartAt(dx,dy)/h.R;         // inside the heart her picture glows, along its edge it turns to hearts
+          if(q<1.02){const e=q>1-2.2/Math.max(3,h.R),f=h.f*(e?1:0.25);if(e&&f>0.25){g=H_;m=her>0?14:2;l=Math.max(l,Math.round(14*f))}else l=Math.min(15,l+Math.round(5*f))}}
       }
       put(Math.round(x),Math.round(y),100,m,l,g);
     }
+    for(let i=HT.length-1;i>=0;i--){const h=HT[i];h.t+=dt;const k=h.t/h.T;if(k>=1){HT.splice(i,1);continue}
+      h.R=h.max*(1-Math.pow(1-k,2.4));h.f=1-Math.pow(k,3.2);
+      const n=Math.max(14,(h.R*5)|0);for(let a=0;a<n;a++){const e=HEART[(a/n*HEART.length)|0];put(Math.round(h.x+e[0]*h.R/0.508),Math.round(h.y+e[1]*h.R),110,her>0?14:2,clamp(Math.round(15*h.f),0,15),H_)}}
     this.bindi(dt,ox,oy,midI,midJ);
   },
   bindi(dt,ox,oy,midI,midJ){
@@ -1855,8 +1914,8 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
     const L=9+Math.round(glow*4);SOL=1;put(x,y,101,0,L,gi('@'));put(x+1,y,101,0,L,gi('@'));SOL=0;put(x-1,y,101,0,L-2,gi('('));put(x+2,y,101,0,L-2,gi(')'));
     if(k<1||glow>0)for(const [a,b] of [[-3,0],[4,0],[0,-1],[1,1]])put(x+a,y+b,101,6,Math.round(6+8*glow),1);
   },
-  move(x,y){LT.mx=x/cw;LT.my=y/ch;LT.mt=performance.now()},
-  tap(x,y){LT.mx=x/cw;LT.my=y/ch;LT.mt=performance.now();burst(x,y,36,[1,2,5],6,10,1.6);LT.pulse=Math.max(LT.pulse,0.5);chime(5+((Math.random()*4)|0),0.06)},
+  move(x,y,dx,dy,dtm,isDown){if(Math.hypot(x-LT.hx,y-LT.hy)<(isDown?34:70))return;LT.hx=x;LT.hy=y;heartWave(x,y,isDown?3.6:3,0.9)},   // little hearts follow her finger
+  tap(x,y){heartWave(x,y,24,1.9);later(()=>heartWave(x,y,14,1.6),200);LT.pulse=Math.max(LT.pulse,0.35);buzz(12);chime(5+((Math.random()*4)|0),0.06)},
   shake(){LT.pulse=1;burst(W*0.5,H*0.4,60,[1,2,5,6],4,16,2)}
 };
 
@@ -2153,7 +2212,8 @@ async function makeCard(){
   x.font='italic 500 168px '+SERIF;x.fillText(CONFIG.heading,Wc/2,nb);
   x.fillStyle='#ffc9dc';x.font='700 30px '+MONO;spaced(fillTok(CONFIG.card.line).toUpperCase(),Wc/2,nb+78,9);
   x.fillStyle='#ffe3ee';x.font='italic 500 50px '+SERIF;x.fillText(fillTok(CONFIG.card.sub),Wc/2,nb+144);
-  x.fillStyle='#ff5c8a';x.font='700 40px '+SERIF;x.fillText('♥',Wc/2,Hc-92);
+  if(her>=0){x.fillStyle=PAL[14][10];x.font='700 24px '+MONO;spaced(('♥ favourite colour: '+HER[her][0]+' ♥').toUpperCase(),Wc/2,Hc-88,5)}
+  else{x.fillStyle='#ff5c8a';x.font='700 40px '+SERIF;x.fillText('♥',Wc/2,Hc-92)}
   return cv2;
 }
 async function cardSheet(){
@@ -2226,10 +2286,11 @@ const remember=()=>{if(PREVIEW)return;try{localStorage.setItem(SAVE,JSON.stringi
     if(ORDER.includes(v.at)&&v.at!=='gift'){const b=$('#resume');b.hidden=false;b.textContent=v.at==='ps'?'[ ✉ straight to your letters ]':'[ carry on from '+CHAP[v.at][1]+' → ]';
       $('#begin').textContent='[ from the beginning ♥ ]';b.onclick=()=>{resumeAt=v.at;$('#begin').click()}}}}
 let wake=null;async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
-document.addEventListener('visibilitychange',()=>{const hid=document.hidden;if(!st.started)return;
+document.addEventListener('visibilitychange',()=>{const hid=document.hidden;if(!st.started&&!ac)return;
   if(!hid)keepAwake();if(!ac)return;
   if(hid){if(trackCur)trackCur.el.pause();if(LT.voice&&!LT.voice.paused){LT.voice.pause();LT.vHeld=true}ac.suspend().catch(()=>{})}
   else{ac.resume().catch(()=>{});if(trackCur&&musicOn)trackCur.el.play().catch(()=>{});if(LT.vHeld){LT.vHeld=false;LT.voice.play().catch(()=>{})}}});
+$('#gate').addEventListener('click',e=>{if(!st.started&&!ac&&!e.target.closest('button'))startMusic()});   // the first touch anywhere starts the music box
 $('#begin').addEventListener('click',()=>{
   if(st.started)return;st.started=true;
   enableMotion();                                     // iOS asks for motion permission here, on the tap
@@ -2265,7 +2326,7 @@ if(q.get('scene')){
     if(s==='cake'&&q.get('wind'))later(()=>{cake.swipe=+q.get('wind')},300);
     if(s==='stars'&&q.get('lit'))later(()=>{const n=q.get('lit')==='all'?99:+q.get('lit');sg.heart.slice(0,n).forEach(h=>{h.lit=true;h.t=-5});sg.lit=Math.min(n,sg.heart.length);
       if(n>=sg.heart.length)sg.done=true;sg.edges=sg.heart.map(()=>1)},50);
-    if(s==='sky')later(()=>{userRelease(COLS*0.6,'may you laugh until it hurts');userRelease(COLS*0.78,'every dream you keep quiet, come true')},400)}
+    if(s==='sky')later(()=>{userRelease(COLS*0.6,ROWS*0.4,'may you laugh until it hurts')},400)}
   buildNav();
 }
 requestAnimationFrame(frame);
