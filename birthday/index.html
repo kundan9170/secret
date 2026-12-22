@@ -329,7 +329,11 @@ const CONFIG = {
   // put the mp3 in /music and it takes over that chapter (the score fades out, the song fades in).
   // chapter: { src, title, artist, start: seconds to begin at, volume: 0..1 }. Chapters: gift rose cake sky stars tree letter ps, or all
   tracks: {
-    all:    { src: 'music/october.mp3', title: 'we fell in love in october', artist: 'girl in red', volume: 1 },   // plays from the first tap, under every chapter…
+    all:    { src: 'music/october.mp3', title: 'we fell in love in october', artist: 'girl in red', volume: 1,   // plays from the first tap, under every chapter…
+      rain: {                                // words that rain down the screen at the second they are sung
+        'my girl':  [47.9, 49.3, 50.2, 54.8, 55.7, 56.6, 57.7, 69.6, 121.5, 124.5, 128.4, 132.3, 136.4, 138, 139.1, 143.4, 144.4, 145.2, 146.3, 150.7, 151.8, 152.7, 153.7, 158.2, 159.1, 160.1, 161.2, 172.9],
+        'my world': [62.3, 63.4, 64.2, 65.4, 165.6, 166.6, 167.6, 168.8]
+      } },
     letter: { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'new west', volume: 1 },   // …until this one takes over
     ps:     { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'new west', volume: 1 }    // same song, so it just carries on
   },
@@ -543,12 +547,12 @@ function rimLight(th){th=th||0.03;
     }}
 }
 function present(){
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);rainDraw(0);
   const n=COLS*ROWS;
   for(let c=0;c<n;c++){const g=gl[c];if(!g)continue;
     const idx=(mt[c]*NL+cl[c])*G+g;
     ctx.drawImage(sd[c]?atlasS:atlas,(idx%tpr)*gw,((idx/tpr)|0)*gh,gw,gh,(c%COLS)*cw,((c/COLS)|0)*ch,cw+(sd[c]?0.35:0),ch+(sd[c]?0.35:0));}
-  bloom();
+  rainDraw(1);bloom();
 }
 // a soft glow around everything bright: shrink the picture, then lay it back over itself
 let g1=null,g2=null;const GLOW={stars:3,sky:1.7,cake:1.3,letter:.8};
@@ -850,6 +854,53 @@ function drawBackdrop(time,scene,dt){
   if(scene==='sky'){moon(COLS*(isWide()?0.84:0.72),ROWS*(isWide()?0.26:0.24),Math.min(COLS*0.5,ROWS*1.05)*0.16);hills()}
 }
 
+/* ---------------------------------------------------------- word rain
+   The song itself is the clock: each time it sings a phrase listed in its `rain`, that phrase falls down the screen.
+   Most of it falls behind the scene, a little in front, and it goes faint where there is something to read. */
+const RN_={drops:[],at:-1,wet:0,word:'',cues:null,of:null,pics:{},n:0,foot:null};
+function rainPic(word,size,tone,v){               // one drop: the words, with a tail of | : ' . above every letter
+  const key=[word,size,tone,v,her,DPR].join(),c=RN_.pics[key];if(c)return c;
+  const w=word.length*size*0.62,row=size*0.95,rows=word==='|'?4:6,cn=document.createElement('canvas');
+  cn.width=Math.ceil((w+4)*DPR);cn.height=Math.ceil((rows+1.3)*row*DPR);const x=cn.getContext('2d');x.scale(DPR,DPR);
+  x.font='700 '+size+'px ui-monospace,SFMono-Regular,Menlo,Consolas,"DejaVu Sans Mono","Liberation Mono",monospace';x.textAlign='center';x.textBaseline='middle';
+  const R=rng(size*31+tone*7+v*101+word.length),col=[PAL[14][12],PAL[14][9],PAL[13][13]][tone];x.fillStyle=col;
+  for(let i=0;i<word.length;i++){if(word[i]===' ')continue;const cx=2+(i+0.5)*size*0.62,len=2+R()*(rows-2);
+    for(let k=0;k<rows;k++){const up=rows-k;if(up>len)continue;x.globalAlpha=0.55*Math.pow(1-(up-1)/len,1.3);x.fillText(up<2?'|':up<4?':':R()<0.5?"'":'.',cx,(k+0.6)*row)}
+    x.globalAlpha=1;x.fillText(word[i],cx,(rows+0.6)*row)}
+  return RN_.pics[key]={cn,w:w+4,h:(rows+1.3)*row,row};
+}
+function rainDrop(word,x,y,front){
+  const big=W<720?[13,17,22]:[15,20,27],z=front?2:word==='|'?0:(Math.random()*3)|0,size=big[z],p=rainPic(word,size,word==='|'?1:(Math.random()*3)|0,(Math.random()*3)|0);
+  const fit=v=>clamp(v-p.w/2,2,Math.max(2,W-p.w-2));let px=fit(x),py=y-p.h;
+  if(word.length>1)for(let k=0;k<8&&RN_.drops.some(d=>d.wide&&px<d.x+d.p.w+4&&px+p.w+4>d.x&&Math.abs(py+p.h-d.y-d.p.h)<size*1.7);k++){px=fit(rnd(0,W));if(k>3)py-=size*1.5}   // never on top of each other
+  RN_.drops.push({p,wide:word.length>1,x:px,y:py,v:(word==='|'?430:170)+size*11+rnd(0,60),a:word==='|'?0.35:[0.55,0.75,0.95][z],t:0,front});
+}
+function rainTick(dt){
+  const R=RN_,o=trackCur;
+  if(o&&o.T.rain&&!o.el.paused){
+    if(R.of!==o){R.of=o;R.at=-1;R.cues=[];for(const w in o.T.rain)for(const t of o.T.rain[w])R.cues.push([t,w]);R.cues.sort((a,b)=>a[0]-b[0])}
+    const t=o.el.currentTime+0.05;
+    if(R.at>=0&&t>R.at&&t-R.at<0.7)R.cues.forEach(([q,w],i)=>{if(q<=R.at||q>t)return;
+      const nx=R.cues[i+1],gap=nx?nx[0]-q:9;R.word=w;R.wet=gap<4.6?gap+0.1:2;R.soft=gap>1.9&&gap<4.6;
+      const n=Math.round(clamp(W/62,5,18)*(R.soft?0.6:1));for(let k=0;k<n;k++)rainDrop(w,(k+Math.random())/n*W,Math.random()<0.65?rnd(0.08,0.6)*H:rnd(-0.25,0.05)*H,k===((n/2)|0)&&!R.soft)});
+    R.at=t;
+  }else{R.at=-1;R.wet=Math.min(R.wet,0.2)}
+  if(R.wet>0){R.wet-=dt;const k=(R.soft?0.45:1)*dt*clamp(W/390,1,2.6);
+    if(Math.random()<k*26)rainDrop('|',rnd(0,W),rnd(-60,0));if(Math.random()<k*4.5)rainDrop(R.word,rnd(0,W),0);if(Math.random()<k*3)rainDrop('♥',rnd(0,W),0)}
+  if(!R.drops.length)return;
+  if(R.n++%12===0||!R.foot){R.foot=$('#foot').getBoundingClientRect();const n=$('#hname')||$('#head');R.head=n&&$('#head').classList.contains('show')?n.getBoundingClientRect():null}
+  for(let i=R.drops.length-1;i>=0;i--){const d=R.drops[i];d.t+=dt;d.y+=d.v*dt;if(d.y>H)R.drops.splice(i,1)}
+}
+function rainDraw(front){
+  if(!RN_.drops.length)return;const f=RN_.foot;
+  for(const d of RN_.drops){if(!!d.front!==!!front)continue;const b=d.y+d.p.h;
+    let a=d.a*Math.min(1,d.t*6);
+    if(f&&d.x<f.right&&d.x+d.p.w>f.left)a*=lerp(1,0.14,clamp((b-f.top+30)/60,0,1));
+    const n=RN_.head;if(n&&n.width&&d.x<n.right&&d.x+d.p.w>n.left)a*=lerp(1,0.12,clamp(Math.min(b-n.top+20,n.bottom+d.p.h*0.7-b)/40,0,1));
+    ctx.globalAlpha=a;ctx.drawImage(d.p.cn,d.x,d.y,d.p.w,d.p.h)}
+  ctx.globalAlpha=1;
+}
+
 /* ----------------------------------------------------------- app state */
 const st={scene:'gift',started:false,bloom:0,bloomOn:false,pulse:0,grow:0,growOn:false,gust:0,dragging:false,vy:0.0,timers:[],t0:performance.now(),last:performance.now()};
 const SC={};                                   // scenes live further down
@@ -908,7 +959,7 @@ function frame(now){
   if(amb<want&&Math.random()<0.5)spawnAmbient(st.scene);
   updateParts(dt,time);
   if(st.trans)dissolve(st.trans);
-  present();
+  rainTick(dt);present();
   requestAnimationFrame(frame);
 }
 
@@ -2191,7 +2242,7 @@ $('#begin').addEventListener('click',()=>{
 window.addEventListener('resize',()=>{if(document.body.classList.contains('kb')&&innerWidth===W)return;resize();makeStars();if(st.scene==='stars')layoutStars()});
 loadTracksOnce();loadVoice();
 try{const c=new URLSearchParams(location.search).get('colour')??localStorage.getItem('nineteen.colour');if(c!=null)setHer(+c)}catch(e){}
-if(location.search.includes('dbg'))window.__dbg=()=>({st,bySrc,track:trackCur,ac,mix,bus,sfxBus,musicOn,LCE,PS,view,RN,OPENED});
+if(location.search.includes('dbg'))window.__dbg=()=>({RN_,st,bySrc,track:trackCur,ac,mix,bus,sfxBus,musicOn,LCE,PS,view,RN,OPENED});
 resize();makeStars();buildRose(0);buildNav();SC.gift.enter();$('#br').innerHTML=SC.gift.hint;
 // preview hooks for screenshots:  ?scene=cake&out=2   ?scene=stars&lit=all   ?scene=gift&open=1   (#preview unlocks every chapter)
 const q=new URLSearchParams(location.search);
