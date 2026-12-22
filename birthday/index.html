@@ -907,10 +907,12 @@ function rainDrop(word,x,y,front){
   RN_.drops.push({p,wide:word.length>1,x:px,y:py,v:(word==='|'?430:170)+size*11+rnd(0,60),a:word==='|'?0.35:[0.55,0.75,0.95][z],t:0,front});
 }
 function rainTick(dt){
-  const R=RN_,o=trackCur;
-  if(o&&o.T.rain&&!o.el.paused){
-    if(R.of!==o){R.of=o;R.at=-1;R.cues=[];for(const w in o.T.rain)for(const t of o.T.rain[w])R.cues.push([t,w]);R.cues.sort((a,b)=>a[0]-b[0])}
-    const t=o.el.currentTime+0.05;
+  const R=RN_,o=trackCur,all=CONFIG.tracks.all;let rain=null,t=0;
+  if(o){if(o.T.rain&&!o.el.paused){rain=o.T.rain;t=o.el.currentTime+0.05}}
+  else if(all&&all.rain&&musicOn&&scoreLvl&&!(st.scene==='gift'&&gift.phase==='idle')&&st.scene!=='letter'&&st.scene!=='ps'){   // no song here: the score keeps the same rhythm, minus the long gaps
+    R.clock=(R.clock||40)+dt;if(R.clock>77&&R.clock<114)R.clock=114;if(R.clock>180)R.clock=40;rain=all.rain;t=R.clock}
+  if(rain){
+    if(R.of!==rain){R.of=rain;R.at=-1;R.cues=[];for(const w in rain)for(const t of rain[w])R.cues.push([t,w]);R.cues.sort((a,b)=>a[0]-b[0])}
     if(R.at>=0&&t>R.at&&t-R.at<0.7)R.cues.forEach(([q,w],i)=>{if(q<=R.at||q>t)return;
       const nx=R.cues[i+1],gap=nx?nx[0]-q:9;R.word=w;R.wet=gap<4.6?gap+0.1:2;R.soft=gap>1.9&&gap<4.6;
       const n=Math.round(clamp(W/62,5,18)*(R.soft?0.6:1));for(let k=0;k<n;k++)rainDrop(w,(k+Math.random())/n*W,Math.random()<0.65?rnd(0.08,0.6)*H:rnd(-0.25,0.05)*H,k===((n/2)|0)&&!R.soft)});
