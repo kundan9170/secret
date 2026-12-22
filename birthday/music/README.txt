@@ -4,10 +4,13 @@ The site already has an original score (written in code, in js) that changes wit
 
 You can ALSO give any chapter a real song:
 
-  1. Put the mp3 in this folder, e.g.  october.mp3
+  1. Put the mp3 in this folder, e.g.  happy.mp3
   2. In index.html, find  CONFIG.tracks  at the top of the script.
-     all:     the song that plays under every chapter, from the first tap          (october.mp3)
-     letter:  the song that takes over when the letter begins                      (those-eyes.mp3)
+     all:     the song that plays under every chapter. The music box plays Happy Birthday
+              on the gift first; this one takes over the moment the gift opens      (happy.mp3, my cover of we fell in love in october)
+              Its `rain` list holds the second each "my girl" / "my world" is sung, so the words fall in time.
+     letter:  the song that takes over when her face shows in the letter            (those-eyes.mp3, my cover of those eyes)
+              `wait: 2` holds it back 2 seconds after the chapter opens, so it begins as her face comes into focus.
      ps:      same file as the letter, so it carries on
      If those-eyes.mp3 is not in this folder, that song simply keeps playing through the letter.
      Add more lines to give other chapters their own song (the keys are: gift, rose, cake, sky, stars, tree, letter, ps).

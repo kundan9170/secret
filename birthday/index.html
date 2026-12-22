@@ -337,13 +337,13 @@ const CONFIG = {
   // put the mp3 in /music and it takes over that chapter (the score fades out, the song fades in).
   // chapter: { src, title, artist, start: seconds to begin at, volume: 0..1 }. Chapters: gift rose cake sky stars tree letter ps, or all
   tracks: {
-    all:    { src: 'music/october.mp3', title: 'we fell in love in october', artist: 'girl in red', volume: 1,   // plays from the first tap, under every chapter…
+    all:    { src: 'music/happy.mp3', title: 'we fell in love in october', artist: 'sung for you', volume: 1,   // my cover. The music box plays happy birthday first; this takes over the moment the gift opens, then runs under every chapter…
       rain: {                                // words that rain down the screen at the second they are sung
         'my girl':  [47.9, 49.3, 50.2, 54.8, 55.7, 56.6, 57.7, 69.6, 121.5, 124.5, 128.4, 132.3, 136.4, 138, 139.1, 143.4, 144.4, 145.2, 146.3, 150.7, 151.8, 152.7, 153.7, 158.2, 159.1, 160.1, 161.2, 172.9],
         'my world': [62.3, 63.4, 64.2, 65.4, 165.6, 166.6, 167.6, 168.8]
       } },
-    letter: { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'new west', volume: 1 },   // …until this one takes over
-    ps:     { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'new west', volume: 1 }    // same song, so it just carries on
+    letter: { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'sung for you', volume: 1, wait: 2 },   // …until her face shows: it gathers out of petals, and as it comes into focus my cover of this one begins (wait = seconds after the chapter opens)
+    ps:     { src: 'music/those-eyes.mp3', title: 'those eyes', artist: 'sung for you', volume: 1 }    // same song, so it just carries on
   },
   voice: 'music/voice.mp3',                  // optional: a voice note from you, offered at the end of the letter
   gift: {
@@ -1260,7 +1260,8 @@ function musicFor(name,late){
     const fresh=trackCur!==o,go=()=>{if(fresh)try{o.el.currentTime=o.T.start||0}catch(e){}
       clearTimeout(o._p);if(fresh||o.el.paused)o.el.play().catch(()=>{});fadeTrack(o,trackVol(o),fresh?0.1:2.5)};
     trackCur=o;scoreLvl=0;$('#track').textContent=[o.T.title,o.T.artist].filter(Boolean).join(' · ')||'a song, for you';
-    if(fresh&&busy)swapT=setTimeout(()=>{if(musicOn&&trackCur===o)go()},1700);else go();          // one song leaves before the next begins
+    const hold=(o.T.wait||0)*1000;                                                                // optional: wait this many seconds before the song comes in (the letter waits for her face)
+    if(fresh&&(busy||hold))swapT=setTimeout(()=>{if(musicOn&&trackCur===o)go()},(busy?1700:0)+hold);else go();          // one song leaves before the next begins
   }else{scoreLvl=1;trackCur=null;const tune=name==='gift'&&gift.phase==='idle';$('#track').textContent=tune?'happy birthday, on a music box':SCORE_LABEL;
     const w=tune?null:tracks[name]||tracks.all;if(w&&!w.bad&&!w.late){scoreLvl=0;swapT=setTimeout(()=>{w.late=true;if(!trackCur){scoreLvl=1;applyMix()}},6000)}}   // still loading: wait a moment before the score fills in
   applyMix();
