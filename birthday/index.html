@@ -328,7 +328,10 @@ const CONFIG = {
   // MUSIC — an original score is written in code and always plays. Any chapter can ALSO be given a real song:
   // put the mp3 in /music and it takes over that chapter (the score fades out, the song fades in).
   // chapter: { src, title, artist, start: seconds to begin at, volume: 0..1 }. Chapters: gift rose cake sky stars tree letter ps
-  tracks: { letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', artist: 'olivia rodrigo' } },
+  tracks: {
+    letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 0.7 },
+    ps:     { src: 'music/teenage-dream.mp3', title: 'teenage dream' }      // same song, so it just carries on
+  },
   voice: 'music/voice.mp3',                  // optional: a voice note from you, offered at the end of the letter
   gift: {
     hello: 'Happy birthday, {name}. I tied this ribbon myself, so it is terrible. I am much better with shoelaces, as you know.',
