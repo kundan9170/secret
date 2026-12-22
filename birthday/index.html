@@ -1558,7 +1558,7 @@ function logColour(i){                          // kept in her browser with the 
 function askColour(){
   dotsEl.style.display='none';say(CONFIG.colour.ask);setCTA('');
   setTools('<div class="sw">'+HER.map((c,i)=>'<button data-i="'+i+'" aria-label="'+c[0]+'" style="--c:'+(i===1?'#f0305a':hsl(c[1],i===7?.3:.95*c[2],i===7?.95:.78))+'"></button>').join('')+'</div>',el=>{
-    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(el.dataset.picked)return;el.dataset.picked=1;const i=+b.dataset.i;chosen=true;setHer(i,!PREVIEW);if(!PREVIEW)logColour(i);el.querySelectorAll('button').forEach(q=>q.classList.add(q===b?'on':'bye'));
+    el.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(el.dataset.picked)return;el.dataset.picked=1;const i=+b.dataset.i;chosen=true;setHer(i);if(!PREVIEW)logColour(i);el.querySelectorAll('button').forEach(q=>q.classList.add(q===b?'on':'bye'));
       sparkle();st.pulse=1;burst(view.cx,view.cy,90,[14,15],10,17,2.4);say(CONFIG.colour.got.replace('{c}',HER[i][0]));setCTA('[ let it shine ✦ ]',roseNext)})});
   later(()=>{if(!ctaFn)setCTA('[ let it shine ✦ ]',roseNext)},14000);      // she may also just skip it
 }
@@ -2374,14 +2374,14 @@ $('#begin').addEventListener('click',()=>{
   enableMotion();                                     // iOS asks for motion permission here, on the tap
   $('#gate').classList.add('gone');document.body.classList.remove('pre');keepAwake();
   startMusic();st.vy=0.6;
-  if(resumeAt){if(SAVED!=null){setHer(SAVED);chosen=true}const s=resumeAt;resumeAt=null;PS.skip=s==='ps';goTo(s);return}
+  if(resumeAt){const s=resumeAt;resumeAt=null;PS.skip=s==='ps';goTo(s);return}
   showCard('gift');$('#foot').classList.add('hide');
   setTimeout(()=>{$('#foot').classList.remove('hide');if(st.scene==='gift')giftIntro()},2300);
 });
 window.addEventListener('resize',()=>{if(document.body.classList.contains('kb')&&innerWidth===W)return;resize();makeStars();if(st.scene==='stars')layoutStars()});
 loadTracksOnce();loadVoice();
-let SAVED=null;                                    // the colour she picked last time: used only if she carries on from a later chapter, never for the box
-try{const c=new URLSearchParams(location.search).get('colour')??localStorage.getItem('nineteen.colour');if(c!=null&&HER[+c])SAVED=+c}catch(e){}
+let SAVED=null;                                    // nothing is remembered between visits: the rose is red every time. (?colour=3 in the address is only for previewing)
+try{const c=new URLSearchParams(location.search).get('colour');if(c!=null&&HER[+c])SAVED=+c}catch(e){}
 if(location.search.includes('dbg'))window.__dbg=()=>({her,chosen,RN_,st,bySrc,track:trackCur,ac,mix,bus,sfxBus,musicOn,LCE,PS,view,RN,OPENED});
 resize();makeStars();buildRose(0);buildNav();SC.gift.enter();$('#br').innerHTML=SC.gift.hint;
 // preview hooks for screenshots:  ?scene=cake&out=2   ?scene=stars&lit=all   ?scene=gift&open=1   (#preview unlocks every chapter)
