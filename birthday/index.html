@@ -464,7 +464,8 @@ const CONFIG = {
     pi: ['3.14159265358979… It never ends, and it never repeats.', 'I wanted a name for you that did the same.', 'Nine months in, and I am still only on the first few digits of you.']
   },
   lettersLocked: 'These are sealed. Each one opens when you need it, {name}, and not a moment before.',   // every open-when letter stays shut and shows this when tapped. Make it '' to let her read them all
-  openWhen: [                                // chapter VIII · letters for later (blank line = new paragraph)
+  openWhen: [                                // chapter VIII · letters for later (blank line = new paragraph). open: true = the one letter that is not sealed
+    {t: 'it is your birthday', open: true, b: 'Happy birthday, my {pet}. Of all the letters in here, this is the only one that is allowed to open today. So read it slowly.\n\nI wish you a year with your name right at the top of the list. Every exam, every result, every time. You will say you did not study enough, and then you will top it anyway, and I will pretend to be surprised. May every teacher remember you, and may college be proud to have you.\n\nI wish you fancy restaurants with tiny plates and very long names, and tiny street stalls that serve the best thing you have ever eaten. Pasta, momos, sushi, something that arrives on fire, three desserts, and one bite of everything on my plate. May you try every kind of food there is, and may you always find a table with a good seat.\n\nI wish you a best friend in college. The kind who knows your coffee order, saves you the seat next to them, and laughs with you at exactly the wrong moment in the quietest lecture. May you find a whole gang of them, and may the group chat never go quiet.\n\nAnd more than anything, I wish you happy. Not the polite kind. The kind where you laugh until it hurts, and the day was good for no reason at all.\n\nWhatever this year brings, I will be right here, clapping the loudest. Happy birthday, {name}.'},
     {t: 'you miss me', b: 'Close your eyes for a second. I am probably thinking about you right now, usually at a very inconvenient moment.\n\nMissing someone is just love with nowhere to go yet. So send it to me. I promise it arrives.\n\nAnd the next time I see you, you are allowed to be dramatic about it, and I am allowed to hug you for longer than is reasonable.'},
     {t: 'you cannot sleep', b: 'It is late, and your brain has decided to review everything you have ever said. You can stop now. You were fine. You are always fine.\n\nPut the phone down and think about an evening walk instead: ice cream in one hand, pani puri in the other, and nowhere we have to be.\n\nCount that instead of sheep. I will be falling asleep too, under the same sky. Goodnight, {pet}.'},
     {t: 'your head is too loud', b: 'A hundred tabs open again? That is okay. Your mind is fast, and it is one of my favourite things about you.\n\nClose the tabs that are not for today. Pick one small thing, just one, and begin. I am proud of you before you finish it, not after.\n\nAnd if nothing moves at all, come and sit beside me. We will do nothing together. I am very good at it.'},
@@ -2180,10 +2181,10 @@ function lettersList(){
   const root=mkEl('div','sh');root.appendChild(mkEl('span','kk','open when…'));root.appendChild(mkEl('h2','','pick one, when you need it'));
   const note=mkEl('p','note','');
   CONFIG.openWhen.forEach((L,i)=>{
-    const lock=L.lock||CONFIG.lettersLocked,b=mkEl('button','env'+(lock?' locked':OPENED.has(i)?' opened':''));
+    const lock=L.open?'':L.lock||CONFIG.lettersLocked,b=mkEl('button','env'+(lock?' locked':OPENED.has(i)?' opened':''));
     b.appendChild(mkEl('span','seal',lock?'··':OPENED.has(i)?'✓':'♥'));
     const tx=mkEl('span','');tx.appendChild(document.createTextNode('…'+fillTok(L.t)));
-    tx.appendChild(mkEl('small','',L.lock?'sealed':lock?'sealed, opens when you need it':OPENED.has(i)?'opened':'sealed with a heart'));b.appendChild(tx);
+    tx.appendChild(mkEl('small','',L.lock?'sealed':lock?'sealed, opens when you need it':OPENED.has(i)?'opened':L.open?'open this one first':'sealed with a heart'));b.appendChild(tx);
     b.onclick=()=>{if(lock){note.textContent=fillTok(lock);b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge');chime(1,0.05);return}
       OPENED.add(i);saveOpened();chime(5,0.07);lettersRead(i)};
     root.appendChild(b)});
