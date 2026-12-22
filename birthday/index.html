@@ -329,8 +329,8 @@ const CONFIG = {
   // put the mp3 in /music and it takes over that chapter (the score fades out, the song fades in).
   // chapter: { src, title, artist, start: seconds to begin at, volume: 0..1 }. Chapters: gift rose cake sky stars tree letter ps
   tracks: {
-    letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 0.7 },
-    ps:     { src: 'music/teenage-dream.mp3', title: 'teenage dream' }      // same song, so it just carries on
+    letter: { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 1 },
+    ps:     { src: 'music/teenage-dream.mp3', title: 'teenage dream', volume: 1 }      // same song, so it just carries on
   },
   voice: 'music/voice.mp3',                  // optional: a voice note from you, offered at the end of the letter
   gift: {
@@ -1158,8 +1158,8 @@ function musicFor(name,late){
   const use=!!(o&&o.ok&&musicOn);
   if(name==='cake'&&!late&&!use)hb();
   for(const k in bySrc){const x=bySrc[k];if((x!==o||!use)&&!x.el.paused)fadeTrack(x,0,2.5)}
-  if(use){if(trackCur!==o||o.el.paused){if(trackCur!==o)try{o.el.currentTime=o.T.start||0}catch(e){}o.el.play().catch(()=>{})}
-    trackCur=o;fadeTrack(o,trackVol(o),2.5);scoreLvl=0;$('#track').textContent=[o.T.title,o.T.artist].filter(Boolean).join(' · ')||'a song, for you'}
+  if(use){const fresh=trackCur!==o;if(fresh||o.el.paused){if(trackCur!==o)try{o.el.currentTime=o.T.start||0}catch(e){}o.el.play().catch(()=>{})}
+    trackCur=o;fadeTrack(o,trackVol(o),fresh?0.1:2.5);scoreLvl=0;$('#track').textContent=[o.T.title,o.T.artist].filter(Boolean).join(' · ')||'a song, for you'}
   else{scoreLvl=1;trackCur=null;$('#track').textContent=SCORE_LABEL}
   applyMix();
 }
