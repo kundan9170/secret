@@ -277,9 +277,34 @@
     .gate-in{align-items:flex-start;text-align:left;padding-left:6vw;padding-bottom:18vh}
   }
   .gate-s{font-family:var(--mono);font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,194,212,.5)}
+  /* the front door: until the moment she is meant to see it, only the countdown shows */
+  #wait{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;text-align:center;padding:24px;
+    background:radial-gradient(ellipse at 50% 40%,#2a0a22 0%,#0b0516 70%);color:#fff1f5;font-family:"Cormorant Garamond",Georgia,serif;transition:opacity 1.6s}
+  #wait .k{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.5em;text-transform:uppercase;color:#ffc2d4;opacity:.85;padding-left:.5em;margin:0 0 18px}
+  #wait h1{font-weight:500;font-style:italic;font-size:clamp(34px,7vw,56px);line-height:1.1;margin:0 0 26px;text-shadow:0 0 26px rgba(255,70,120,.5)}
+  #wait .s{font-style:italic;font-size:19px;color:#ffc2d4;opacity:.85;margin:0 0 8px}
+  #wait .cd{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:clamp(28px,8vw,46px);letter-spacing:.12em;color:#ff8fb0;margin:0 0 26px;text-shadow:0 0 22px rgba(255,70,120,.45)}
+  #wait .at{font-style:italic;font-size:16px;color:#ffc2d4;opacity:.6;margin:0}
+  html.wait #wait{display:flex}
+  html.pend #wait>div{visibility:hidden}
+  html.wait body>*:not(#wait):not(script){visibility:hidden}
+  #wait.go{opacity:0;pointer-events:none}
 </style>
+<script>
+// WHEN THE SITE OPENS: midnight as 23 December begins, India time (IST, UTC+5:30) = 18:30 UTC on the 22nd.
+// To move it, change the date below. Open it for everyone with:  const OPEN_AT = 0
+window.OPEN_AT = window.__OPEN_AT || Date.UTC(2026, 11, 22, 18, 30, 0);
+if (!/[?&]scene=/.test(location.search)) document.documentElement.classList.add('wait', 'pend');   // hidden until the server has told us the time
+</script>
 </head>
 <body class="pre" data-s="gift">
+<div id="wait"><div>
+  <p class="k">for you ♥</p>
+  <h1>not just yet</h1>
+  <p class="s">your gift opens in</p>
+  <p class="cd" id="waitCd">--&nbsp;:&nbsp;--&nbsp;:&nbsp;--</p>
+  <p class="at" id="waitAt"></p>
+</div></div>
 <canvas id="c"></canvas>
 <div class="vignette"></div>
 
@@ -322,6 +347,44 @@
 </div>
 
 <script src="portrait.js"></script>
+<script>
+/* the door: uses the web server's clock (not the phone's, which can be wrong or changed), and opens by itself */
+(() => {
+  const root = document.documentElement, wait = document.getElementById('wait'), cd = document.getElementById('waitCd');
+  const preview = /[?&]scene=/.test(location.search), at = window.OPEN_AT;
+  let skew = 0, timer = null, lift = null;                            // skew = server time minus phone time
+  const left = () => at - (Date.now() + skew);
+  const kids = () => [...document.body.children].filter(e => e !== wait && e.tagName !== 'SCRIPT');
+  const pad = n => String(n).padStart(2, '0');
+  function paint() {
+    root.classList.remove('pend');
+    const ms = left();
+    if (preview || ms <= 0) {                                         // open: lift the door
+      if (timer) { clearInterval(timer); timer = null }
+      kids().forEach(e => e.removeAttribute('inert'));
+      wait.classList.add('go'); lift = setTimeout(() => root.classList.remove('wait'), 1700);
+      return;
+    }
+    clearTimeout(lift); wait.classList.remove('go'); root.classList.add('wait');
+    kids().forEach(e => e.setAttribute('inert', ''));                 // nothing behind the door can be tapped or tabbed to
+    const t = Math.ceil(ms / 1000), h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60), s = t % 60;
+    cd.textContent = pad(h) + ' : ' + pad(m) + ' : ' + pad(s);
+    if (!timer) timer = setInterval(paint, 250);
+  }
+  try {
+    document.getElementById('waitAt').textContent = 'opens ' + new Date(at).toLocaleString([], { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  } catch (e) {}
+  if (preview) { paint(); return }
+  const t0 = Date.now(); let done = false;
+  const decide = () => { if (!done) { done = true; paint() } };
+  setTimeout(decide, 3000);                                           // no answer from the server: trust the phone
+  fetch(location.pathname, { method: 'HEAD', cache: 'no-store' }).then(r => {
+    const d = Date.parse(r.headers.get('Date') || '');
+    if (!isNaN(d) && !done) skew = d + (Date.now() - t0) / 2 - Date.now();
+    decide();
+  }).catch(decide);
+})();
+</script>
 <script>
 (() => {
 'use strict';
