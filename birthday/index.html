@@ -649,6 +649,7 @@ function rimLight(th){th=th||0.03;
       if(d>th){cl[c]=Math.min(NL-1,cl[c]+(d>th*4?6:4));if(gl[c]<8)gl[c]+=2}
     }}
 }
+let OVER=null;                                    // a picture to lay over the characters this frame (Shiro)
 function present(){
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);rainDraw(0);
   const n=COLS*ROWS;
@@ -656,6 +657,7 @@ function present(){
     const idx=(mt[c]*NL+cl[c])*G+g;
     ctx.drawImage(sd[c]?atlasS:atlas,(idx%tpr)*gw,((idx/tpr)|0)*gh,gw,gh,(c%COLS)*cw,((c/COLS)|0)*ch,cw+(sd[c]?0.35:0),ch+(sd[c]?0.35:0));}
   rainDraw(1);bloom();
+  if(OVER){ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=OVER.a;ctx.drawImage(OVER.img,OVER.x,OVER.y,OVER.w,OVER.h);ctx.restore();OVER=null}   // Shiro, after the glow, so her shading stays crisp
 }
 // a soft glow around everything bright: shrink the picture, then lay it back over itself
 let g1=null,g2=null;const GLOW={stars:3,sky:1.7,cake:1.3,letter:.8};
@@ -2200,13 +2202,88 @@ function renderHam(time,dt){
 }
 
 /* ------------------------------------------- Shiro, her white Persian cat (hidden: she pads in to watch Coco run) */
-const SHIRO=[
-".oo........oo.......",".opp......ppo.......",".opppffffpppo.......","oFFFFFFFFFFFFo......","oFFFFFFFFFFFFo......",
-"oFweeFFFFeewFo......","oFekeFFFFekeFo......","oFeeeFFFFeeeFo......","oFFFmmmmmmFFFo......",".oFmmmnnmmmFo.......",
-"..oFmgmmgmFo........","...oFFFFFFo.........","..oFFFFFFFFo.ooo....",".oFFmmmmmmFFo.oFoo..",".oFmmmmmmmmFo..oFFo.",
-"oFFmmmmmmmmFFo.oFFFo","oFFFmmmmmmFFFooFFFo.","ommmmFggFmmmffFFoo..","ommmmFggFmffFFoo....",".mmmmooooooooo......"];
-const SHIRO_PAL={o:[7,6,'\u2588'],O:[7,6,'\u2588'],F:[13,15,'\u2588'],f:[13,12,'\u2588'],g:[13,8,'\u2588'],
-  m:[13,14,'\u2588'],p:[14,12,'\u2588'],n:[14,11,'\u2588'],e:[11,11,'\u2588'],k:[7,1,'\u2588'],w:[13,15,'\u2588']};
+// she is real pixel art, drawn straight onto the canvas over the characters, so she keeps her detail even on a small phone
+const SHIRO={w:37,h:42,
+  base:[".....................................",
+    "..o..........................o.......",
+    "..oo..........o.............oo.......",
+    "..oLoo....ooooLoo..ooo....ooSo.......",
+    "..opLLo...oLLLLLLooLLLoo.oSSpo.......",
+    ".oLppSLoooLLLLLLLLLLLLMMoDSppDo......",
+    ".oLppLLLLLLLLLLLLLLLLLMMMMpppDo......",
+    ".oMpLLLLLLLLLLLLLLLLLMMMMMpppDo......",
+    ".opLLLLLLLLLLLLLLLLLMMMMMMMSSSo......",
+    "oooLLLLLLLLLLLLLLLMMMMMMMMSSSSoo.....",
+    "o..oLLLLLLLLLLLLLMMMMMMMMSSSSo.o.....",
+    "...oLLLLoooLLLLMMMMMMoooSSSSSo.......",
+    ".ooLLLoEwkkEoMMMMMMoEwkkEoSSSo.......",
+    ".oLLLLoEwkkEoMMMMMMoEwkkEoSSo........",
+    "..oLLLeekkkeeMMMMMMeekkkeeSDDo.......",
+    "..oMMMoekkweoMMMMSSoekkweoDDDo.......",
+    "...oMMoekkkeoMMSSSSoekkkeoDDDDo......",
+    "....oMMMoooMMMSPPPSSSoooDDDDoo.......",
+    "....bbbMMMMMSSSPPSSSSSDDDDbbb........",
+    "....oSSSSSSSSSSSmSSSDDDDDDo..........",
+    "....oooSSSSSSmSSmSDmDDDDDo...........",
+    ".......oSSSSSSmmDmmDDDDDo............",
+    "........oSDDDDDDDDDDDDDDo............",
+    "........oSSSDDDDDDDSSSSSSoooooo......",
+    ".......OLLLLSDDSSSSLLLLLSLLLLLMO.....",
+    "....OOOLLLLLLSSLLLLLLLLLSLLLLMMO.....",
+    "....OLLLLLLLLLLLLLLLLLLLSLLMMMMMO....",
+    "....OLLLLLLLLLLLLLLLLLLLSMMMMMMMMO...",
+    "...OLLLLLLLLLLLLLLLLLLLLDMSMMMMMMMO..",
+    "...OLLLLLLLLLLLLLLLLLLMSSDSMMMMMMMO..",
+    "....OLLLLLLLMMMMMMMMMMSSSSDMMMMMMMMO.",
+    "....OLLLLLMMMMMMMMMMSSSSSSSDSMMMMMSO.",
+    "...OLLLLLMMMMMMMMMSSSSSSSSDDDSLLMMSO.",
+    "..OMMMMMMMMMMMMMSSSSSSSSSDDDDLLLMMSO.",
+    "...OMMMMMMMMMMMSSSSSSSSDDDDDDLLLMSSO.",
+    "....OMMMMMMMMSSSSSSSSSDDDDDDDLLLMSSO.",
+    ".....OOMMDDDDSSSSSSDDDDDDDDDLLLLMSO..",
+    ".......ODLLLLDSSSDDLLLDDDDLLLLLMSSO..",
+    ".......OLLLLLLDSDLLLLLSLLLLLLLMSSDO..",
+    ".......OLLLLLLLDDLLLMSLLLLLLMMSSDO...",
+    "........OLSLSOOODMMSSSLMMMMMMSSOO....",
+    ".........OOOO...OOOOOOOOOOOOOOO......"],
+  shut:{at:11,rows:["...oLLLLLLLLLLLMMMMMMMMMSSSSSo.......",
+    ".ooLLLLLLLLLLMMMMMMMMMMSSSSSSo.......",
+    ".oLLLLLLOOLMMMMMMMMMMOOSSSSSo........",
+    "..oLLLLOLMOMMMMMMMMSOSSOSSSDDo.......",
+    "..oMMMOMMMMOMMMMMSSOSSSSOSDDDo.......",
+    "...oMMMMMMMMMMMSSSSSSSSSSDDDDDo......",
+    "....oMMMMMMMMMSPPPSSSSSDDDDDoo......."]},                    // her eyes closed: a blink, or a happy squint when she is stroked
+  tail:{at:22,rows:["........oSDDDDDDDDDDDDDDo...oo.......",
+    "........oSSSDDDDDDDSSSSSSoooLLoo.....",
+    ".......OLLLLSDDSSSSLLLLLLSLLLLMMO....",
+    "....OOOLLLLLLSSLLLLLLLLLSLLLLMMMO....",
+    "....OLLLLLLLLLLLLLLLLLLLSLLMMMMMMO...",
+    "....OLLLLLLLLLLLLLLLLLLLLDMMMMMMMMO..",
+    "...OLLLLLLLLLLLLLLLLLLLLSDSSMMMMMMMO.",
+    "...OLLLLLLLLLLLLLLLLLLMSSSDMSMMMMMMMO",
+    "....OLLLLLLLMMMMMMMMMMSSSSSDDSMMMMMSO",
+    "....OLLLLLMMMMMMMMMMSSSSSSSDDSSMLMMSO",
+    "...OLLLLLMMMMMMMMMSSSSSSSSDDDDLLLMMSO",
+    "..OMMMMMMMMMMMMMSSSSSSSSSDDDDDLLLMSSO",
+    "...OMMMMMMMMMMMSSSSSSSSDDDDDDDLLMMSO.",
+    "....OMMMMMMMMSSSSSSSSSDDDDDDDDLLMMSO.",
+    ".....OOMMDDDDSSSSSSDDDDDDDDDLLLLMMSO.",
+    ".......ODLLLLDSSSDDLLLDDDDDLLLLMMSSO.",
+    ".......OLLLLLLDSDLLLLLSLLLLLLLMMSSDO.",
+    ".......OLLLLLLLDDLLLMSLLLLLLLMMSDDO..",
+    "........OLSLSOOODMMSSSLLMMMMMMSDDO...",
+    ".........OOOO...OOOOOOOOOOOOOOOOO...."]}};                   // her tail, flicked
+const SHIRO_COL={"L":"#fbf8fd","M":"#eee6f4","S":"#d9cde6","D":"#b7a8cb","o":"#7d6c8c","O":"#5c4d6b","p":"#ffb6ca","P":"#f58fae","b":"#ffd3df","e":"#8fd0ff","E":"#4b93d8","k":"#1b1230","w":"#ffffff","m":"#a493b5"};
+const SHIRO_IMG={};
+function shiroImg(shut,flick){
+  const k=(shut?1:0)+(flick?2:0);if(SHIRO_IMG[k])return SHIRO_IMG[k];
+  const rows=SHIRO.base.slice();
+  if(shut)SHIRO.shut.rows.forEach((r,i)=>rows[SHIRO.shut.at+i]=r);
+  if(flick)SHIRO.tail.rows.forEach((r,i)=>rows[SHIRO.tail.at+i]=r);
+  const c=document.createElement('canvas');c.width=SHIRO.w;c.height=SHIRO.h;const x=c.getContext('2d');
+  rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){const col=SHIRO_COL[r[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1)}}});
+  return SHIRO_IMG[k]=c;
+}
 const CAT_AT=13;                                   // she wanders in this long after the p.s. begins
 function purr(){try{const a=ensureAC(),t=a.currentTime;
   const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),f=a.createBiquadFilter();
@@ -2225,14 +2302,13 @@ function renderShiro(time,dt){
   PS.cat+=(want-PS.cat)*Math.min(1,dt*(want?1.1:2.8));
   if(PS.catPet>0)PS.catPet=Math.max(0,PS.catPet-dt);
   if(PS.cat<0.02){PS.catBox=null;return}
-  const R=1.5*view.S,ps=Math.max(ch,R*0.72/SHIRO.length),w=SHIRO[0].length*ps,q=ease(clamp(PS.cat,0,1));
-  const spot=view.cx-R*0.80-w*0.45,x0=lerp(spot-w*1.3,spot,q);                                  // she pads in from the left
-  const hop=PS.catPet>0?Math.abs(Math.sin(PS.catPet*7))*0.8:0;
-  const y0=view.cy+R*1.18+ch-SHIRO.length*ps-Math.round(Math.sin(time*1.5)*0.3+hop)*ps;
-  const shut=(time%5.3)<0.17||PS.catPet>0.5;                                                  // a blink, and a happy squint when she is stroked
-  const rows=shut?SHIRO.map((r,i)=>i>=5&&i<=7?(i===6?r.replace(/[ekw]/g,'g'):r.replace(/[ekw]/g,'F')):r):SHIRO;
-  DIS=clamp(PS.cat*1.2,0,1);drawSprite(rows,x0,y0,ps,2,SHIRO_PAL);DIS=1;
-  PS.catBox={x0,y0:y0+ps,x1:x0+15*ps,y1:y0+SHIRO.length*ps};   // her body only: Coco's side of the wheel stays Coco's
+  const R=1.5*view.S,snap=v=>Math.round(v*DPR)/DPR,ps=Math.max(1.5,snap(R*0.9/SHIRO.h)),w=SHIRO.w*ps,h=SHIRO.h*ps,q=ease(clamp(PS.cat,0,1));
+  const spot=view.cx-R*0.80-w*0.45,x0=snap(lerp(spot-w*1.3,spot,q));                         // she pads in from the left
+  const hop=PS.catPet>0?Math.abs(Math.sin(PS.catPet*7))*ps*2.5:0;
+  const y0=snap(view.cy+R*1.18+ch*1.6-h-hop);                                                   // sitting on the floor of the wheel's stand
+  const shut=(time%5.3)<0.17||PS.catPet>0.5,flick=(time%3.4)>2.95;                             // a blink, a happy squint, a flick of the tail
+  OVER={img:shiroImg(shut,flick),x:x0,y:y0,w,h,a:clamp(PS.cat*1.2,0,1)};
+  PS.catBox={x0:x0+1*ps,y0:y0+1*ps,x1:x0+31*ps,y1:y0+h};                                       // her body only: Coco's side of the wheel stays Coco's
 }
 function petShiro(x,y){
   purr();PS.catPet=1.2;buzz([12,60,12]);
