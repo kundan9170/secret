@@ -2284,7 +2284,7 @@ function shiroImg(shut,flick){
   rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){const col=SHIRO_COL[r[i]];if(col){x.fillStyle=col;x.fillRect(i,y,1,1)}}});
   return SHIRO_IMG[k]=c;
 }
-const CAT_AT=13;                                   // she wanders in this long after the p.s. begins
+const CAT_AT=10;                                   // she wanders in this long after the p.s. begins
 function purr(){try{const a=ensureAC(),t=a.currentTime;
   const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),f=a.createBiquadFilter();
   o.type='sawtooth';o.frequency.setValueAtTime(54,t);f.type='lowpass';f.frequency.value=430;f.Q.value=0.8;
