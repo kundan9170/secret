@@ -118,6 +118,7 @@
   #tapme i::before,#tapme i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid rgba(255,227,163,.9);animation:tapme 2s ease-out infinite}
   #tapme i::after{animation-delay:1s}
   @keyframes tapme{0%{transform:scale(.4);opacity:1}100%{transform:scale(2.1);opacity:0}}
+  .lw.fl.narrow{max-width:min(200px,60vw)}
   .lw{position:absolute;left:0;top:0;white-space:nowrap;font-style:italic;font-weight:500;font-size:clamp(14px,2.2vh,19px);color:#ffe3a3;
       text-shadow:0 0 12px rgba(255,190,80,.7),0 1px 5px #000,0 0 14px rgba(0,0,0,.9);will-change:transform,opacity}
   #tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;pointer-events:auto}
@@ -523,6 +524,7 @@ const CONFIG = {
     tied: 'Perfect. Next time I will still be the one kneeling down to do it. It is my favourite part of every walk.',
     hub: 'The rest of what would not fit in one letter. Say hi to Coco, and open a letter whenever you need one.',
     hubShort: 'Say hi to Coco, and open a letter whenever you need one.',   // used on small phones
+    catHint: 'psst… someone else is watching Coco',   // drifts up a few seconds before Shiro walks in
     purrs: [                                 // Shiro, the white Persian: she turns up on her own, and only if you wait
       'Shiro: mrrp. (translation: you are late. I have been sitting here for an hour.)',
       'Shiro: prrrrr. (translation: happy birthday. I have shed on everything you own, as a present.)',
@@ -1551,8 +1553,8 @@ function petalWord(){
   if(!n||!petalBag){petalBag=L.slice(3,-1);for(let i=petalBag.length-1;i>0;i--){const j=(Math.random()*(i+1))|0;[petalBag[i],petalBag[j]]=[petalBag[j],petalBag[i]]}petalBag=[...L.slice(0,3),...petalBag,L[L.length-1]]}
   return petalBag[n].replace('{name}',CONFIG.name);
 }
-function floatWord(x,y,text,ms){               // a few words that drift up from a touch
-  const el=document.createElement('div');el.className='lw fl';el.textContent=text;el.style.opacity=0;labelsEl.appendChild(el);
+function floatWord(x,y,text,ms,cls){               // a few words that drift up from a touch
+  const el=document.createElement('div');el.className='lw fl'+(cls?' '+cls:'');el.textContent=text;el.style.opacity=0;labelsEl.appendChild(el);
   const w=el.offsetWidth,lx=clamp(x,Math.min(w/2+10,W/2),Math.max(W-w/2-10,W/2)),set=(yy,o)=>{el.style.transform='translate('+lx+'px,'+yy+'px) translate(-50%,0)';el.style.opacity=o};
   set(y-20,0);requestAnimationFrame(()=>requestAnimationFrame(()=>set(y-54,1)));setTimeout(()=>set(y-96,0),ms||1700);setTimeout(()=>el.remove(),(ms||1700)+1300);
 }
@@ -2298,6 +2300,7 @@ function purr(){try{const a=ensureAC(),t=a.currentTime;
   m.connect(mg);mg.connect(sfxBus);m.start(t);m.stop(t+0.34)}catch(e){}}
 function renderShiro(time,dt){
   PS.catT+=dt;
+  if(PS.stage==='hub'&&!PS.hinted&&PS.catT>CAT_AT-4){PS.hinted=true;const R=1.5*view.S;floatWord(view.cx-R*0.7,view.cy+R*1.18+ch*1.6+8,CONFIG.ps.catHint,3600,'narrow')}   // a hint, where she will appear
   const want=(PS.stage==='hub'&&PS.catT>CAT_AT)?1:0;
   PS.cat+=(want-PS.cat)*Math.min(1,dt*(want?1.1:2.8));
   if(PS.catPet>0)PS.catPet=Math.max(0,PS.catPet-dt);
@@ -2446,7 +2449,7 @@ function psHub(again){
 $('#psTitle').addEventListener('click',()=>{if(PS.stage==='hub')piStart()});
 SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap Coco<br>tap the name',
   enter(){
-    PS.stage='laces';PS.vis=0;PS.hop=9;PS.sq=0;PS.cat=0;PS.catT=0;PS.catPet=0;PS.catBox=null;lacesInit();sheetClose();
+    PS.stage='laces';PS.vis=0;PS.hop=9;PS.sq=0;PS.cat=0;PS.catT=0;PS.catPet=0;PS.catBox=null;PS.hinted=false;lacesInit();sheetClose();
     $('#head').classList.remove('show');$('#psName').textContent=fillTok('{pet}');$('#psTitle').classList.remove('show');
     if(PS.skip){PS.skip=false;psHub()}else say(CONFIG.ps.laces);
   },
