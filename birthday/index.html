@@ -523,6 +523,13 @@ const CONFIG = {
     tied: 'Perfect. Next time I will still be the one kneeling down to do it. It is my favourite part of every walk.',
     hub: 'The rest of what would not fit in one letter. Say hi to Coco, and open a letter whenever you need one.',
     hubShort: 'Say hi to Coco, and open a letter whenever you need one.',   // used on small phones
+    purrs: [                                 // Shiro, the white Persian: she turns up on her own, and only if you wait
+      'Shiro: mrrp. (translation: you are late. I have been sitting here for an hour.)',
+      'Shiro: prrrrr. (translation: happy birthday. I have shed on everything you own, as a present.)',
+      'Shiro: mrow. (translation: Coco runs. I supervise. We each have our talents.)',
+      'Shiro: ... (she has fallen asleep on your lap. You live here now.)',
+      'Shiro: prrp. (translation: he is alright, I suppose. But I was here first.)'
+    ],
     squeaks: ['Coco: squeak. (translation: happy birthday. Also, I know what is in the egg.)', 'Coco: squeak squeak. (translation: you are my favourite human.)', 'Coco: squeak. (translation: more sunflower seeds, please.)', 'Coco: squeak! (translation: go and open a letter.)'],
     pi: ['3.14159265358979… It never ends, and it never repeats.', 'I wanted a name for you that did the same.', 'Nine months in, and I am still only on the first few digits of you.']
   },
@@ -2000,7 +2007,7 @@ SC.letter={rx:0.2,amb:34,rotate:false,hint:'touch, or press and hold',
 /* ======================================================================
    CHAPTER VIII · P.S.  — the laces · the hamster · a secret in pi · letters for later · a card to keep
    ====================================================================== */
-const PS={stage:'laces',vis:0,ang:0,hop:9,sq:0,piAt:0,piN:0,piLine:0,rain:[]};
+const PS={stage:'laces',vis:0,ang:0,hop:9,sq:0,piAt:0,piN:0,piLine:0,rain:[],cat:0,catT:0,catPet:0,cp:0,catBox:null};
 const mkEl=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const fillTok=t=>(t||'').replace(/\{name\}/g,CONFIG.name).replace(/\{nick\}/g,CONFIG.nick).replace(/\{pet\}/g,CONFIG.pet);
 
@@ -2158,10 +2165,10 @@ const COCO_HALF=[
 const COCO=COCO_HALF.map(r=>r+r.split('').reverse().join(''));
 const COCO_FOOT=["OCCCCO","OOOOOO"];
 const COCO_PAL={O:[10,4,'█'],P:[10,10,'█'],K:[5,12,'█'],C:[13,14,'█'],E:[7,0,'█'],W:[13,15,'█'],N:[5,9,'█'],M:[10,4,'█'],S:[12,12,'█'],T:[12,7,'█']};
-function drawSprite(rows,x0,y0,ps,z){
+function drawSprite(rows,x0,y0,ps,z,pal){
   for(let ry=0;ry<rows.length;ry++){const r=rows[ry],ya=y0+ry*ps,yb=ya+ps,iy0=Math.ceil(ya/ch-0.5),iy1=Math.ceil(yb/ch-0.5)-1;
-    for(let rx=0;rx<r.length;rx++){const p=COCO_PAL[r[rx]];if(!p)continue;const xa=x0+rx*ps,xb=xa+ps,ix0=Math.ceil(xa/cw-0.5),ix1=Math.ceil(xb/cw-0.5)-1;
-      {const l=clamp(p[1]+(r[rx]==='P'?Math.round(1.4-ry/9):0),0,15);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++)put(ix,iy,z,p[0],l,gi(p[2]))}}}
+    for(let rx=0;rx<r.length;rx++){const p=(pal||COCO_PAL)[r[rx]];if(!p)continue;const xa=x0+rx*ps,xb=xa+ps,ix0=Math.ceil(xa/cw-0.5),ix1=Math.ceil(xb/cw-0.5)-1;
+      {const l=clamp(p[1]+(!pal&&r[rx]==='P'?Math.round(1.4-ry/9):0),0,15);for(let iy=iy0;iy<=iy1;iy++)for(let ix=ix0;ix<=ix1;ix++)put(ix,iy,z,p[0],l,gi(p[2]))}}}
 }
 const PASTEL_RING=[9,8,11,10,12,5];
 function renderHam(time,dt){
@@ -2190,6 +2197,47 @@ function renderHam(time,dt){
   drawSprite(rows,sx,topY-hopPx-bobPx,ps,0);
   for(const [fx,p0] of [[6,0],[16,Math.PI]]){const lift=Math.sin(ph+p0)>0.35?ps:0;drawSprite(COCO_FOOT,sx+fx*ps,topY+26*ps-lift-hopPx,ps,1)}
   DIS=1;
+}
+
+/* ------------------------------------------- Shiro, her white Persian cat (hidden: she pads in to watch Coco run) */
+const SHIRO=[
+".oo........oo.......",".opp......ppo.......",".opppffffpppo.......","oFFFFFFFFFFFFo......","oFFFFFFFFFFFFo......",
+"oFweeFFFFeewFo......","oFekeFFFFekeFo......","oFeeeFFFFeeeFo......","oFFFmmmmmmFFFo......",".oFmmmnnmmmFo.......",
+"..oFmgmmgmFo........","...oFFFFFFo.........","..oFFFFFFFFo.ooo....",".oFFmmmmmmFFo.oFoo..",".oFmmmmmmmmFo..oFFo.",
+"oFFmmmmmmmmFFo.oFFFo","oFFFmmmmmmFFFooFFFo.","ommmmFggFmmmffFFoo..","ommmmFggFmffFFoo....",".mmmmooooooooo......"];
+const SHIRO_PAL={o:[7,6,'\u2588'],O:[7,6,'\u2588'],F:[13,15,'\u2588'],f:[13,12,'\u2588'],g:[13,8,'\u2588'],
+  m:[13,14,'\u2588'],p:[14,12,'\u2588'],n:[14,11,'\u2588'],e:[11,11,'\u2588'],k:[7,1,'\u2588'],w:[13,15,'\u2588']};
+const CAT_AT=13;                                   // she wanders in this long after the p.s. begins
+function purr(){try{const a=ensureAC(),t=a.currentTime;
+  const o=a.createOscillator(),lfo=a.createOscillator(),lg=a.createGain(),g=a.createGain(),f=a.createBiquadFilter();
+  o.type='sawtooth';o.frequency.setValueAtTime(54,t);f.type='lowpass';f.frequency.value=430;f.Q.value=0.8;
+  lfo.type='sine';lfo.frequency.setValueAtTime(27,t);lg.gain.value=0.05;                      // the rumble: a fast tremolo
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(0.07,t+0.2);g.gain.setValueAtTime(0.07,t+1.1);g.gain.exponentialRampToValueAtTime(0.0006,t+1.8);
+  lfo.connect(lg);lg.connect(g.gain);o.connect(f);f.connect(g);g.connect(sfxBus);
+  o.start(t);lfo.start(t);o.stop(t+1.9);lfo.stop(t+1.9);
+  const m=a.createOscillator(),mg=a.createGain();m.type='triangle';                            // and a small mrrp on top
+  m.frequency.setValueAtTime(610,t);m.frequency.exponentialRampToValueAtTime(900,t+0.1);m.frequency.exponentialRampToValueAtTime(520,t+0.28);
+  mg.gain.setValueAtTime(0,t);mg.gain.linearRampToValueAtTime(0.05,t+0.03);mg.gain.exponentialRampToValueAtTime(0.0005,t+0.32);
+  m.connect(mg);mg.connect(sfxBus);m.start(t);m.stop(t+0.34)}catch(e){}}
+function renderShiro(time,dt){
+  PS.catT+=dt;
+  const want=(PS.stage==='hub'&&PS.catT>CAT_AT)?1:0;
+  PS.cat+=(want-PS.cat)*Math.min(1,dt*(want?1.1:2.8));
+  if(PS.catPet>0)PS.catPet=Math.max(0,PS.catPet-dt);
+  if(PS.cat<0.02){PS.catBox=null;return}
+  const R=1.5*view.S,ps=Math.max(ch,R*0.72/SHIRO.length),w=SHIRO[0].length*ps,q=ease(clamp(PS.cat,0,1));
+  const spot=view.cx-R*0.80-w*0.45,x0=lerp(spot-w*1.3,spot,q);                                  // she pads in from the left
+  const hop=PS.catPet>0?Math.abs(Math.sin(PS.catPet*7))*0.8:0;
+  const y0=view.cy+R*1.18+ch-SHIRO.length*ps-Math.round(Math.sin(time*1.5)*0.3+hop)*ps;
+  const shut=(time%5.3)<0.17||PS.catPet>0.5;                                                  // a blink, and a happy squint when she is stroked
+  const rows=shut?SHIRO.map((r,i)=>i>=5&&i<=7?(i===6?r.replace(/[ekw]/g,'g'):r.replace(/[ekw]/g,'F')):r):SHIRO;
+  DIS=clamp(PS.cat*1.2,0,1);drawSprite(rows,x0,y0,ps,2,SHIRO_PAL);DIS=1;
+  PS.catBox={x0,y0:y0+ps,x1:x0+15*ps,y1:y0+SHIRO.length*ps};   // her body only: Coco's side of the wheel stays Coco's
+}
+function petShiro(x,y){
+  purr();PS.catPet=1.2;buzz([12,60,12]);
+  burst(x,y,24,[14,13,11],5,9,1.6);
+  say(CONFIG.ps.purrs[PS.cp++%CONFIG.ps.purrs.length],22);
 }
 
 /* ---------------------------------------------------------------- a secret in pi */
@@ -2322,14 +2370,14 @@ function psHub(again){
 $('#psTitle').addEventListener('click',()=>{if(PS.stage==='hub')piStart()});
 SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap Coco<br>tap the name',
   enter(){
-    PS.stage='laces';PS.vis=0;PS.hop=9;PS.sq=0;lacesInit();sheetClose();
+    PS.stage='laces';PS.vis=0;PS.hop=9;PS.sq=0;PS.cat=0;PS.catT=0;PS.catPet=0;PS.catBox=null;lacesInit();sheetClose();
     $('#head').classList.remove('show');$('#psName').textContent=fillTok('{pet}');$('#psTitle').classList.remove('show');
     if(PS.skip){PS.skip=false;psHub()}else say(CONFIG.ps.laces);
   },
   leave(){$('#psTitle').classList.remove('show');sheetClose();LCE.drag=-1},
   render(time,dt){
     if(PS.stage==='laces')lacesRender(time,dt);
-    else{renderHam(time,dt);if(PS.stage==='pi')renderPi(time,dt)}
+    else{renderHam(time,dt);renderShiro(time,dt);if(PS.stage==='pi')renderPi(time,dt)}
   },
   down(x,y){
     if(PS.stage!=='laces'||LCE.done)return;
@@ -2346,11 +2394,13 @@ SC.ps={rx:0.13,amb:24,rotate:false,hint:'tap Coco<br>tap the name',
     if(PS.stage==='laces'){                                // taps count too: the nearest loose end jumps to the middle
       if(LCE.done)return;let best=-1,bd=90;LCE.ropes.forEach((r,i)=>{if(r.pin)return;const e=r.nodes[RN-1],d=Math.hypot(e.x-x,e.y-y);if(d<bd){bd=d;best=i}});
       if(best>=0)lacesPin(best);else burst(x,y,24,[5,8,9,11,12],5,9,1.2);return}
+    const B=PS.catBox;                                   // Shiro first: she sits in front of the wheel
+    if(PS.stage==='hub'&&B&&PS.cat>0.7&&x>B.x0-10&&x<B.x1+10&&y>B.y0-10&&y<B.y1+10){petShiro(x,y);return}
     if(PS.stage==='hub'&&Math.hypot(x-view.cx,y-view.cy)<1.5*view.S){
       squeak();PS.hop=0;burst(x,y,28,[5,8,9,11,12],6,10,1.5);say(CONFIG.ps.squeaks[PS.sq++%CONFIG.ps.squeaks.length],22);return}
     burst(x,y,36,[5,2,1],6,10,1.5);
   },
-  shake(){if(PS.stage==='hub'){squeak();PS.hop=0;sparkle()}}
+  shake(){if(PS.stage==='hub'){squeak();PS.hop=0;sparkle();if(PS.cat>0.7)purr()}}
 };
 
 /* -------------------------------------------------------------- start */
